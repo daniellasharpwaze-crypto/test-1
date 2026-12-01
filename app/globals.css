@@ -717,6 +717,14 @@ html.dark ::-webkit-scrollbar-thumb {
     padding: 16px 14px !important;
     max-width: calc(100vw - 20px) !important;
   }
+
+  /* Stack 2-column form grids on mobile */
+  .form-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+  .form-grid-2 > [style*="span 2"] {
+    grid-column: span 1 !important;
+  }
 }
 
 @media (max-width: 380px) {

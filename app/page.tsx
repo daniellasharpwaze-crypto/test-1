@@ -10,6 +10,8 @@ import {
   saveClubApplicationToFirebase,
   isFirebaseConfigured
 } from "@/lib/firebase";
+import { ScannableQRCode } from "@/components/ScannableQRCode";
+import { PhotoUpload } from "@/components/PhotoUpload";
 
 /* ===== ICONS ===== */
 function IconGraduationCap({ size = 18 }: { size?: number }) {
@@ -416,6 +418,9 @@ export default function Home() {
   };
   const [activeTab, setActiveTab] = useState<"student" | "faculty">("student");
   const [rolePopupOpen, setRolePopupOpen] = useState(false);
+  const [regModalOpen, setRegModalOpen] = useState(false);
+  const [trackDropdownOpen, setTrackDropdownOpen] = useState(false);
+  const trackDropdownRef = useRef<HTMLDivElement>(null);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
   const navMenuRef = useRef<HTMLDivElement>(null);
 
@@ -424,14 +429,17 @@ export default function Home() {
       if (navMenuRef.current && !navMenuRef.current.contains(event.target as Node)) {
         setNavMenuOpen(false);
       }
+      if (trackDropdownRef.current && !trackDropdownRef.current.contains(event.target as Node)) {
+        setTrackDropdownOpen(false);
+      }
     };
-    if (navMenuOpen) {
+    if (navMenuOpen || trackDropdownOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [navMenuOpen]);
+  }, [navMenuOpen, trackDropdownOpen]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [copiedPass, setCopiedPass] = useState(false);
   const [activeModule, setActiveModule] = useState(0);
@@ -467,6 +475,7 @@ export default function Home() {
   const [sForm, setSForm] = useState({
     fullName: "",
     studentId: "",
+    photo: "",
     gradeLevel: "Grade 11 - Senior High",
     strand: "STEM (Science, Tech, Eng & Math)",
     section: "",
@@ -726,10 +735,7 @@ export default function Home() {
     setSStep(1);
     setStudentAuthMode("register");
     resetS();
-    setTimeout(() => {
-      const el = document.getElementById("registration");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }, 150);
+    setRegModalOpen(false);
   };
 
   const handleFacultySignOut = () => {
@@ -739,24 +745,22 @@ export default function Home() {
     setFStep(1);
     setAdminAuthMode("register");
     resetF();
-    setTimeout(() => {
-      const el = document.getElementById("registration");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }, 150);
+    setRegModalOpen(false);
   };
 
   /* Prevent background scroll when modal open */
   useEffect(() => {
-    document.body.style.overflow = (rolePopupOpen || mobileOpen || legal.open) ? "hidden" : "";
+    document.body.style.overflow = (rolePopupOpen || mobileOpen || legal.open || regModalOpen) ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [rolePopupOpen, mobileOpen, legal.open]);
+  }, [rolePopupOpen, mobileOpen, legal.open, regModalOpen]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setRolePopupOpen(false);
+        setRegModalOpen(false);
         setMobileOpen(false);
         setLegal(p => ({ ...p, open: false }));
       }
@@ -766,7 +770,12 @@ export default function Home() {
   }, []);
 
   const chS = (field: string, val: any) => {
-    setSForm(p => ({ ...p, [field]: val }));
+    setSForm(p => {
+      const updated = { ...p, [field]: val };
+      // Auto‑save to sessionStorage on every change
+      try { sessionStorage.setItem('edusphere_student_form', JSON.stringify(updated)); } catch {}
+      return updated;
+    });
     if (sErr[field]) setSErr(p => { const copy = { ...p }; delete copy[field]; return copy; });
   };
 
@@ -788,12 +797,12 @@ export default function Home() {
     localStorage.setItem("edusphere_role", role);
     setRolePopupOpen(false);
     setMobileOpen(false);
-    if (role === "student") setSStep(1);
-    else setFStep(1);
-    setTimeout(() => {
-      const el = document.getElementById("registration");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }, 150);
+    if (role === "student") {
+      setSStep(sDone ? 5 : 1);
+    } else {
+      setFStep(fDone ? 4 : 1);
+    }
+    setRegModalOpen(true);
   };
 
   /* Student Validations */
@@ -961,6 +970,7 @@ export default function Home() {
     setSForm({
       fullName: "",
       studentId: "",
+      photo: "",
       gradeLevel: "Grade 11 - Senior High",
       strand: "STEM (Science, Tech, Eng & Math)",
       section: "",
@@ -981,6 +991,7 @@ export default function Home() {
     setSForm({
       fullName: "Janelle Marie Gomez",
       studentId: "LRN-2026-48910",
+      photo: "",
       gradeLevel: "Grade 11 - Senior High",
       strand: "STEM (Science, Tech, Eng & Math)",
       section: "Archimedes - Room 204",
@@ -1482,28 +1493,54 @@ export default function Home() {
             </div>
 
             {(isStudent ? sDone : fDone) ? (
-              <button
-                type="button"
-                className="nav-portal-btn"
-                onClick={isStudent ? handleSignOut : handleFacultySignOut}
-                style={{
-                  ...minBtnStyle,
-                  background: "var(--neu-surface)",
-                  color: "#ef4444",
-                  boxShadow: "var(--neu-shadow-small)",
-                  padding: "8px 14px",
-                  fontSize: "0.84rem",
-                  fontWeight: "700"
-                }}
-                title="Click to sign out and return to registration"
-              >
-                <span>Sign Out</span>
-              </button>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <button
+                  type="button"
+                  className="nav-portal-btn"
+                  onClick={() => {
+                    setActiveTab(isStudent ? "student" : "faculty");
+                    setRegModalOpen(true);
+                  }}
+                  style={{
+                    ...minBtnStyle,
+                    background: accentGrad,
+                    color: "white",
+                    boxShadow: `3px 3px 8px ${accentColor}44, -2px -2px 6px rgba(255,255,255,0.7)`,
+                    padding: "8px 12px",
+                    fontSize: "0.84rem"
+                  }}
+                  title="Click to view digital pass & academic records"
+                >
+                  {isStudent ? <IconGraduationCap size={16} /> : <IconTeacher size={16} />}
+                  <span className="nav-btn-text-full">{isStudent ? "Student Pass" : "Faculty Pass"}</span>
+                  <span className="nav-btn-text-short">Pass</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={isStudent ? handleSignOut : handleFacultySignOut}
+                  style={{
+                    ...minBtnStyle,
+                    background: "var(--neu-surface)",
+                    color: "#ef4444",
+                    boxShadow: "var(--neu-shadow-small)",
+                    padding: "8px 12px",
+                    fontSize: "0.84rem",
+                    fontWeight: "700"
+                  }}
+                  title="Click to sign out"
+                >
+                  Sign Out
+                </button>
+              </div>
             ) : (
               <button
                 type="button"
                 className="nav-portal-btn"
-                onClick={() => setRolePopupOpen(true)}
+                onClick={() => {
+                  setActiveTab("student");
+                  setSStep(sDone ? 5 : 1);
+                  setRegModalOpen(true);
+                }}
                 style={{
                   ...minBtnStyle,
                   background: accentGrad,
@@ -1512,12 +1549,11 @@ export default function Home() {
                   padding: "8px 12px",
                   fontSize: "0.84rem"
                 }}
-                title="Click to choose Student or Faculty Portal"
+                title="Click to open Student Registration"
               >
-                {isStudent ? <IconGraduationCap size={16} /> : <IconTeacher size={16} />}
-                <span className="nav-btn-text-full">{isStudent ? "Student Portal" : "Faculty Portal"}</span>
-                <span className="nav-btn-text-short">{isStudent ? "Student" : "Faculty"}</span>
-                <IconChevronDown size={13} />
+                <IconGraduationCap size={16} />
+                <span className="nav-btn-text-full">Student Portal</span>
+                <span className="nav-btn-text-short">Student</span>
               </button>
             )}
 
@@ -1834,57 +1870,114 @@ export default function Home() {
             <span>🛡️</span>
             <span>Counselor Box</span>
           </button>
-          <div style={{ marginTop: "12px", width: "100%", maxWidth: "320px" }}>
+          <div style={{ marginTop: "12px", width: "100%", maxWidth: "320px", display: "flex", flexDirection: "column", gap: "8px" }}>
             {(isStudent ? sDone : fDone) ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  if (isStudent) handleSignOut();
-                  else handleFacultySignOut();
-                }}
-                style={{
-                  width: "100%",
-                  padding: "13px",
-                  borderRadius: "14px",
-                  border: "none",
-                  cursor: "pointer",
-                  background: "var(--neu-surface)",
-                  color: "#ef4444",
-                  fontWeight: "700",
-                  fontSize: "0.92rem",
-                  boxShadow: "var(--neu-shadow-small)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px"
-                }}
-              >
-                Sign Out
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setRegModalOpen(true);
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "13px",
+                    borderRadius: "14px",
+                    border: "none",
+                    cursor: "pointer",
+                    background: accentGrad,
+                    color: "white",
+                    fontWeight: "700",
+                    fontSize: "0.92rem",
+                    boxShadow: `4px 4px 10px ${accentColor}44`,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px"
+                  }}
+                >
+                  {isStudent ? <IconGraduationCap size={16} /> : <IconTeacher size={16} />}
+                  <span>{isStudent ? "View Student Pass" : "View Faculty Clearance"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    if (isStudent) handleSignOut();
+                    else handleFacultySignOut();
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "13px",
+                    borderRadius: "14px",
+                    border: "none",
+                    cursor: "pointer",
+                    background: "var(--neu-surface)",
+                    color: "#ef4444",
+                    fontWeight: "700",
+                    fontSize: "0.92rem",
+                    boxShadow: "var(--neu-shadow-small)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px"
+                  }}
+                >
+                  Sign Out
+                </button>
+              </>
             ) : (
-              <button
-                type="button"
-                onClick={() => { setMobileOpen(false); setRolePopupOpen(true); }}
-                style={{
-                  width: "100%",
-                  padding: "13px",
-                  borderRadius: "14px",
-                  border: "none",
-                  cursor: "pointer",
-                  background: accentGrad,
-                  color: "white",
-                  fontWeight: "700",
-                  fontSize: "0.92rem",
-                  boxShadow: `4px 4px 10px ${accentColor}44`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px"
-                }}
-              >
-                <IconSparkles size={16} /> Choose Student / Faculty Role
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setActiveTab("student");
+                    setSStep(sDone ? 5 : 1);
+                    setRegModalOpen(true);
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "13px",
+                    borderRadius: "14px",
+                    border: "none",
+                    cursor: "pointer",
+                    background: accentGrad,
+                    color: "white",
+                    fontWeight: "700",
+                    fontSize: "0.92rem",
+                    boxShadow: `4px 4px 10px ${accentColor}44`,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px"
+                  }}
+                >
+                  <IconGraduationCap size={16} /> Student Pass Registration
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setMobileOpen(false); setRolePopupOpen(true); }}
+                  style={{
+                    width: "100%",
+                    padding: "11px",
+                    borderRadius: "14px",
+                    border: "none",
+                    cursor: "pointer",
+                    background: "var(--neu-surface)",
+                    color: "var(--text-title)",
+                    fontWeight: "700",
+                    fontSize: "0.88rem",
+                    boxShadow: "var(--neu-shadow-small)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px"
+                  }}
+                >
+                  <IconSparkles size={16} /> Choose Role
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -2081,7 +2174,11 @@ export default function Home() {
               <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
                 <button
                   type="button"
-                  onClick={() => setRolePopupOpen(true)}
+                  onClick={() => {
+                    setActiveTab("student");
+                    setSStep(sDone ? 5 : 1);
+                    setRegModalOpen(true);
+                  }}
                   style={{
                     ...minBtnStyle,
                     padding: "11px 22px",
@@ -2092,7 +2189,23 @@ export default function Home() {
                     boxShadow: `4px 4px 12px ${accentColor}44, -2px -2px 6px rgba(255,255,255,0.7)`
                   }}
                 >
-                  <IconSparkles size={16} /> Choose Role / Register <IconChevronDown size={14} />
+                  <IconGraduationCap size={16} /> Student Registration
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setRolePopupOpen(true)}
+                  style={{
+                    ...minBtnStyle,
+                    padding: "11px 18px",
+                    borderRadius: "30px",
+                    background: "var(--neu-surface)",
+                    boxShadow: "var(--neu-shadow-small)",
+                    color: "var(--text-title)",
+                    fontSize: "0.9rem"
+                  }}
+                >
+                  <IconSparkles size={15} /> Choose Role <IconChevronDown size={13} />
                 </button>
 
                 <a
@@ -2192,48 +2305,263 @@ export default function Home() {
         </section>
       </ScrollReveal>
 
-      {/* ===== REGISTRATION SECTION WITH MULTI-PAGE & GOAL CONVERSION ===== */}
-      <ScrollReveal delay={0.1}>
-        <section id="registration" style={{ padding: "30px 1rem 50px", maxWidth: "800px", margin: "0 auto" }}>
+      {/* ===== MULTI-STEP PASS REGISTRATION POPUP MODAL ===== */}
+      {regModalOpen && (
+        <div
+          onClick={() => setRegModalOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            background: "rgba(15,23,42,0.68)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+            overflowY: "auto"
+          }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              position: "relative",
+              background: "var(--neu-surface)",
+              borderRadius: "26px",
+              boxShadow: "0 25px 60px -15px rgba(0,0,0,0.4), var(--neu-shadow-float)",
+              border: "1px solid var(--border-subtle)",
+              maxWidth: "800px",
+              width: "100%",
+              maxHeight: "92vh",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden"
+            }}
+          >
+            {/* Modal Close Button */}
+            <button
+              type="button"
+              onClick={() => setRegModalOpen(false)}
+              style={{
+                position: "absolute",
+                top: "16px",
+                right: "16px",
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                border: "none",
+                cursor: "pointer",
+                background: "var(--neu-surface)",
+                boxShadow: "var(--neu-shadow-small)",
+                color: "var(--text-muted)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 20,
+                transition: "all 0.2s"
+              }}
+              title="Close Registration Popup"
+              aria-label="Close"
+            >
+              <IconClose size={16} />
+            </button>
 
-          {/* Section Header */}
-          <div style={{ textAlign: "center", marginBottom: "24px" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "4px 14px", borderRadius: "30px", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", fontSize: "0.7rem", fontWeight: "700", color: "#3b82f6", marginBottom: "10px", textTransform: "uppercase", letterSpacing: "1px" }}>
-              <IconTarget /> Campus Onboarding Hub
-            </div>
+            {/* Scrollable Modal Content */}
+            <div style={{ padding: "28px 24px 32px", overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
+              {/* Section Header */}
+              <div style={{ textAlign: "center", marginBottom: "20px", padding: "0 36px" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "4px 14px", borderRadius: "30px", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", fontSize: "0.7rem", fontWeight: "700", color: "#3b82f6", marginBottom: "10px", textTransform: "uppercase", letterSpacing: "1px" }}>
+                  <IconTarget /> Campus Onboarding Hub
+                </div>
 
-            <h2 className="reg-h2" style={{ fontSize: "2rem", fontWeight: "800", color: "var(--text-title)", letterSpacing: "-0.8px", marginBottom: "8px" }}>
-              Multi-Step Pass Registration
-            </h2>
-            <p style={{ fontSize: "0.9rem", color: "var(--text-muted)", maxWidth: "480px", margin: "0 auto 18px", lineHeight: "1.6" }}>
-              Complete the steps below to convert your profile into an official verified digital credential.
-            </p>
+                <h2 className="reg-h2" style={{ fontSize: "1.95rem", fontWeight: "800", color: "var(--text-title)", letterSpacing: "-0.8px", marginBottom: "8px" }}>
+                  Multi-Step Pass Registration
+                </h2>
+                <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", maxWidth: "480px", margin: "0 auto 16px", lineHeight: "1.6" }}>
+                  Complete the steps below to convert your profile into an official verified digital credential.
+                </p>
 
-            {/* ONE POPUP BUTTON FOR ROLE SELECTION */}
-            <div style={{ display: "inline-flex", justifyContent: "center" }}>
-              <button
-                type="button"
-                onClick={() => setRolePopupOpen(true)}
-                style={{
-                  ...minBtnStyle,
-                  padding: "10px 20px",
-                  borderRadius: "30px",
-                  background: accentGrad,
-                  color: "white",
-                  fontSize: "0.9rem",
-                  boxShadow: `4px 4px 12px ${accentColor}44, -2px -2px 6px rgba(255,255,255,0.7)`
-                }}
-              >
-                {isStudent ? <IconGraduationCap size={17} /> : <IconTeacher size={17} />}
-                <span>Active Track: <strong>{isStudent ? "Student Registration" : "Faculty / Principal"}</strong></span>
-                <span style={{ opacity: 0.8, fontSize: "0.75rem", marginLeft: "4px" }}>[Change]</span>
-                <IconChevronDown size={13} />
-              </button>
-            </div>
-          </div>
+                {/* INTERACTIVE TRACK SELECTION DROPDOWN */}
+                <div ref={trackDropdownRef} style={{ position: "relative", display: "inline-flex", justifyContent: "center" }}>
+                  <button
+                    type="button"
+                    onClick={() => setTrackDropdownOpen(p => !p)}
+                    style={{
+                      ...minBtnStyle,
+                      padding: "8px 20px",
+                      borderRadius: "30px",
+                      background: accentGrad,
+                      color: "white",
+                      fontSize: "0.88rem",
+                      boxShadow: `4px 4px 14px ${accentColor}44, -2px -2px 6px rgba(255,255,255,0.7)`,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "7px",
+                      transition: "all 0.2s ease"
+                    }}
+                    aria-expanded={trackDropdownOpen}
+                    aria-haspopup="true"
+                    title="Click to switch registration track"
+                  >
+                    {isStudent ? <IconGraduationCap size={17} /> : <IconTeacher size={17} />}
+                    <span>Active Track: <strong>{isStudent ? "Student Registration" : "Faculty / Principal"}</strong></span>
+                    <span style={{ opacity: 0.85, fontSize: "0.76rem", marginLeft: "2px", fontWeight: "700" }}>[Change]</span>
+                    <span style={{ transform: trackDropdownOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease", display: "inline-flex", alignItems: "center" }}>
+                      <IconChevronDown size={13} />
+                    </span>
+                  </button>
 
-          {/* Form Card */}
-          <div className="form-container" style={{ background: "var(--neu-surface)", borderRadius: "22px", boxShadow: "var(--neu-shadow-float)", padding: "28px 24px" }}>
+                  {/* Interactive Dropdown Menu */}
+                  {trackDropdownOpen && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "calc(100% + 8px)",
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        width: "320px",
+                        background: "var(--neu-surface)",
+                        borderRadius: "20px",
+                        boxShadow: "0 18px 40px rgba(0,0,0,0.32), var(--neu-shadow-float)",
+                        border: "1px solid var(--border-subtle)",
+                        padding: "10px",
+                        zIndex: 9999,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "6px",
+                        textAlign: "left"
+                      }}
+                    >
+                      <div style={{
+                        padding: "4px 8px 6px",
+                        fontSize: "0.7rem",
+                        fontWeight: "800",
+                        color: "var(--text-muted)",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.8px",
+                        borderBottom: "1px solid var(--border-subtle)",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center"
+                      }}>
+                        <span>Select Registration Track</span>
+                        <span style={{ fontSize: "0.66rem", color: accentColor }}>● Active</span>
+                      </div>
+
+                      {/* Option 1: Student Registration */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab("student");
+                          localStorage.setItem("edusphere_role", "student");
+                          setSStep(sDone ? 5 : 1);
+                          setTrackDropdownOpen(false);
+                        }}
+                        style={{
+                          width: "100%",
+                          padding: "10px 12px",
+                          borderRadius: "14px",
+                          border: activeTab === "student" ? "1.5px solid #3b82f6" : "1.5px solid transparent",
+                          background: activeTab === "student" ? "rgba(59,130,246,0.08)" : "var(--neu-surface)",
+                          boxShadow: activeTab === "student" ? "var(--neu-shadow-pressed)" : "var(--neu-shadow-small)",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                          textAlign: "left",
+                          transition: "all 0.15s ease"
+                        }}
+                      >
+                        <div style={{
+                          width: "36px",
+                          height: "36px",
+                          borderRadius: "10px",
+                          background: "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+                          color: "white",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          boxShadow: "2px 2px 6px rgba(59,130,246,0.3)"
+                        }}>
+                          <IconGraduationCap size={18} />
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                            <div style={{ fontWeight: "800", fontSize: "0.88rem", color: "var(--text-title)" }}>Student Registration</div>
+                            {activeTab === "student" && (
+                              <span style={{ fontSize: "0.68rem", fontWeight: "700", color: "#3b82f6", background: "rgba(59,130,246,0.15)", padding: "1px 6px", borderRadius: "8px" }}>
+                                ✓ Active
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px", lineHeight: "1.3" }}>
+                            Official digital pass, grade telemetry & clubs
+                          </div>
+                        </div>
+                      </button>
+
+                      {/* Option 2: Faculty / Principal Track */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab("faculty");
+                          localStorage.setItem("edusphere_role", "faculty");
+                          setFStep(fDone ? 4 : 1);
+                          setTrackDropdownOpen(false);
+                        }}
+                        style={{
+                          width: "100%",
+                          padding: "10px 12px",
+                          borderRadius: "14px",
+                          border: activeTab === "faculty" ? "1.5px solid #8b5cf6" : "1.5px solid transparent",
+                          background: activeTab === "faculty" ? "rgba(139,92,246,0.08)" : "var(--neu-surface)",
+                          boxShadow: activeTab === "faculty" ? "var(--neu-shadow-pressed)" : "var(--neu-shadow-small)",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                          textAlign: "left",
+                          transition: "all 0.15s ease"
+                        }}
+                      >
+                        <div style={{
+                          width: "36px",
+                          height: "36px",
+                          borderRadius: "10px",
+                          background: "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+                          color: "white",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          boxShadow: "2px 2px 6px rgba(139,92,246,0.3)"
+                        }}>
+                          <IconTeacher size={18} />
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                            <div style={{ fontWeight: "800", fontSize: "0.88rem", color: "var(--text-title)" }}>Faculty & Principal</div>
+                            {activeTab === "faculty" && (
+                              <span style={{ fontSize: "0.68rem", fontWeight: "700", color: "#8b5cf6", background: "rgba(139,92,246,0.15)", padding: "1px 6px", borderRadius: "8px" }}>
+                                ✓ Active
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px", lineHeight: "1.3" }}>
+                            Educator clearance, classroom directory & gradebook
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Form Card */}
+              <div className="form-container" style={{ background: "var(--neu-surface)", borderRadius: "22px", boxShadow: "var(--neu-shadow-float)", padding: "26px 22px" }}>
 
             {/* ===== GOAL CONVERSION TRACKER BANNER ===== */}
             <div style={{ ...NEO_PRESSED, borderRadius: "16px", padding: "14px 18px", marginBottom: "22px" }}>
@@ -2434,6 +2762,14 @@ export default function Home() {
 
                         <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
                           <div style={{ gridColumn: "span 2" }}>
+                            <PhotoUpload
+                              photo={sForm.photo || ""}
+                              onPhotoChange={(newPhoto) => chS("photo", newPhoto)}
+                              studentName={sForm.fullName}
+                            />
+                          </div>
+
+                          <div style={{ gridColumn: "span 2" }}>
                             <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Full Official Name *</label>
                             <input type="text" value={sForm.fullName} onChange={e => chS("fullName", e.target.value)} placeholder="e.g. Janelle Marie Gomez" style={iStyle(!!sErr.fullName)} />
                             {sErr.fullName && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.fullName}</span>}
@@ -2476,7 +2812,7 @@ export default function Home() {
                         </div>
 
                         {/* Minimal Nav Buttons: Log In button on LEFT side below Section; Next on right */}
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "24px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginTop: "24px" }}>
                           <button
                             type="button"
                             onClick={() => {
@@ -2487,7 +2823,8 @@ export default function Home() {
                               ...minBtnStyle,
                               background: "var(--neu-surface)",
                               color: "#3b82f6",
-                              boxShadow: "var(--neu-shadow-small)"
+                              boxShadow: "var(--neu-shadow-small)",
+                              whiteSpace: "nowrap"
                             }}
                           >
                             Log In
@@ -2499,7 +2836,8 @@ export default function Home() {
                               ...minBtnStyle,
                               background: accentGrad,
                               color: "white",
-                              boxShadow: `3px 3px 8px ${accentColor}44`
+                              boxShadow: `3px 3px 8px ${accentColor}44`,
+                              whiteSpace: "nowrap"
                             }}
                           >
                             Next: Guardian Contact <IconArrow size={14} />
@@ -2661,6 +2999,104 @@ export default function Home() {
                         <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", maxWidth: "440px", margin: "0 auto 18px", lineHeight: "1.6" }}>
                           Your digital admission pass is verified. Show this ID to your adviser or gate terminal.
                         </p>
+
+                        {/* Official Physical / Digital Student ID Card */}
+                        <div
+                          style={{
+                            background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+                            borderRadius: "22px",
+                            padding: "22px 20px",
+                            color: "white",
+                            marginBottom: "20px",
+                            boxShadow: "0 16px 36px rgba(15,23,42,0.35), 0 0 0 1px rgba(255,255,255,0.1)",
+                            position: "relative",
+                            overflow: "hidden",
+                            textAlign: "left"
+                          }}
+                        >
+                          {/* Card Header */}
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255,255,255,0.12)", paddingBottom: "12px", marginBottom: "16px" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                              <div style={{ width: "32px", height: "32px", borderRadius: "10px", background: "linear-gradient(135deg, #3b82f6, #1d4ed8)", display: "flex", alignItems: "center", justifyContent: "center", color: "white" }}>
+                                <IconGraduationCap size={18} />
+                              </div>
+                              <div>
+                                <div style={{ fontWeight: "900", fontSize: "0.85rem", letterSpacing: "1px", textTransform: "uppercase" }}>EDUSPHERE ACADEMY</div>
+                                <div style={{ fontSize: "0.62rem", color: "#94a3b8", letterSpacing: "0.5px" }}>OFFICIAL STUDENT CREDENTIAL PASS</div>
+                              </div>
+                            </div>
+                            <span style={{ fontSize: "0.66rem", fontWeight: "800", background: "rgba(16,185,129,0.2)", color: "#34d399", padding: "3px 8px", borderRadius: "8px", border: "1px solid rgba(16,185,129,0.4)" }}>
+                              ● ACTIVE VERIFIED
+                            </span>
+                          </div>
+
+                          {/* Card Body with Photo + Details + Real Scannable QR Code */}
+                          <div style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
+                            {/* Student Portrait */}
+                            <div
+                              style={{
+                                width: "90px",
+                                height: "105px",
+                                borderRadius: "14px",
+                                background: sDone.photo ? "transparent" : "linear-gradient(135deg, #3b82f6, #1e40af)",
+                                border: "2px solid rgba(255,255,255,0.3)",
+                                boxShadow: "0 6px 14px rgba(0,0,0,0.3)",
+                                overflow: "hidden",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                flexShrink: 0
+                              }}
+                            >
+                              {sDone.photo ? (
+                                <img
+                                  src={sDone.photo}
+                                  alt={sDone.fullName}
+                                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                                />
+                              ) : (
+                                <div style={{ textAlign: "center" }}>
+                                  <div style={{ fontSize: "1.6rem", fontWeight: "900", color: "white" }}>
+                                    {sDone.fullName ? sDone.fullName.split(" ").filter(Boolean).slice(0, 2).map((n: string) => n[0].toUpperCase()).join("") : "ST"}
+                                  </div>
+                                  <div style={{ fontSize: "0.58rem", color: "#93c5fd", fontWeight: "700", marginTop: "2px" }}>PORTRAIT</div>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Student Metadata */}
+                            <div style={{ flex: 1, minWidth: "180px" }}>
+                              <div style={{ fontSize: "1.15rem", fontWeight: "900", color: "white", letterSpacing: "-0.3px", marginBottom: "3px" }}>
+                                {sDone.fullName}
+                              </div>
+                              <div style={{ fontSize: "0.76rem", color: "#60a5fa", fontWeight: "800", marginBottom: "6px" }}>
+                                LRN: {sDone.studentId}
+                              </div>
+                              <div style={{ fontSize: "0.72rem", color: "#cbd5e1", lineHeight: "1.4" }}>
+                                <div><strong>Level:</strong> {sDone.gradeLevel}</div>
+                                <div><strong>Strand:</strong> {sDone.strand}</div>
+                                <div><strong>Section:</strong> {sDone.section}</div>
+                              </div>
+                            </div>
+
+                            {/* Real Scannable QR Code */}
+                            <div style={{ flexShrink: 0, textAlign: "center" }}>
+                              <ScannableQRCode
+                                value={`https://edusphere.edu/verify?passId=${encodeURIComponent(sDone.passId)}&lrn=${encodeURIComponent(sDone.studentId)}&name=${encodeURIComponent(sDone.fullName)}`}
+                                size={96}
+                                fgColor="#0f172a"
+                                bgColor="#ffffff"
+                                title="Scan with camera to verify student admission status"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Card Footer */}
+                          <div style={{ marginTop: "14px", paddingTop: "10px", borderTop: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.64rem", color: "#94a3b8" }}>
+                            <span>PASS NO: <strong>{sDone.passId}</strong></span>
+                            <span>ISSUED: {sDone.issuedAt || "AY 2026-2027"}</span>
+                          </div>
+                        </div>
 
                         {/* Pass Summary Details */}
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "10px", textAlign: "left", marginBottom: "20px" }}>
@@ -3157,9 +3593,11 @@ export default function Home() {
               </>
             )}
 
+              </div>
+            </div>
           </div>
-        </section>
-      </ScrollReveal>
+        </div>
+      )}
 
       {/* ===== ACADEMIC MODULES ===== */}
       <ScrollReveal delay={0.1}>
@@ -3502,8 +3940,9 @@ export default function Home() {
               onClick={() => {
                 setGradeNotifToast(p => ({ ...p, show: false }));
                 setGradeSentPopup(false);
-                const el = document.getElementById("registration");
-                if (el) el.scrollIntoView({ behavior: "smooth" });
+                setActiveTab("student");
+                setSStep(sDone ? 5 : 1);
+                setRegModalOpen(true);
               }}
               style={{
                 background: "linear-gradient(135deg, #3b82f6, #2563eb)",
