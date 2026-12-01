@@ -90,7 +90,7 @@ export function subscribeToGrades(
             const localRoster = JSON.parse(localStorage.getItem("edusphere_grades_roster") || "{}");
             const merged = { ...localRoster, ...roster };
             localStorage.setItem("edusphere_grades_roster", JSON.stringify(merged));
-          } catch {}
+          } catch { }
 
           callback(roster);
         },
@@ -130,7 +130,7 @@ export function subscribeToGrades(
     };
   }
 
-  return () => {};
+  return () => { };
 }
 
 function loadLocalGrades(callback: (roster: Record<string, GradeRecord>) => void) {
@@ -140,7 +140,7 @@ function loadLocalGrades(callback: (roster: Record<string, GradeRecord>) => void
     if (raw) {
       callback(JSON.parse(raw));
     }
-  } catch {}
+  } catch { }
 }
 
 /**
@@ -163,7 +163,7 @@ export async function dispatchGradeToFirebase(record: GradeRecord): Promise<void
       window.dispatchEvent(
         new CustomEvent("edusphere_grade_dispatched", { detail: existing[compoundKey] })
       );
-    } catch {}
+    } catch { }
   }
 
   // If Firebase is available, write directly to Cloud Firestore in realtime
@@ -229,7 +229,7 @@ export function subscribeToNotifications(
           // Mirror to localStorage
           try {
             localStorage.setItem("edusphere_notifications_list", JSON.stringify(list));
-          } catch {}
+          } catch { }
 
           callback(list);
         },
@@ -257,7 +257,7 @@ export function subscribeToNotifications(
     };
   }
 
-  return () => {};
+  return () => { };
 }
 
 function loadLocalNotifications(callback: (notifications: AcademicNotification[]) => void) {
@@ -267,7 +267,7 @@ function loadLocalNotifications(callback: (notifications: AcademicNotification[]
     if (raw) {
       callback(JSON.parse(raw));
     }
-  } catch {}
+  } catch { }
 }
 
 /**
@@ -291,7 +291,7 @@ export async function sendNotificationToFirebase(notif: AcademicNotification): P
       const updated = [formatted, ...existing.filter((n) => n.id !== notifId)].slice(0, 20);
       localStorage.setItem("edusphere_notifications_list", JSON.stringify(updated));
       window.dispatchEvent(new CustomEvent("edusphere_notif_added", { detail: formatted }));
-    } catch {}
+    } catch { }
   }
 
   // Firestore write
@@ -318,7 +318,7 @@ export async function saveStudentToFirebase(student: any): Promise<void> {
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem("edusphere_student_pass", JSON.stringify(student));
-    } catch {}
+    } catch { }
   }
 
   if (db && isFirebaseConfigured()) {
@@ -340,7 +340,7 @@ export async function saveFacultyToFirebase(faculty: any): Promise<void> {
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem("edusphere_faculty_credential", JSON.stringify(faculty));
-    } catch {}
+    } catch { }
   }
 
   if (db && isFirebaseConfigured()) {
@@ -384,7 +384,7 @@ export async function saveCounselorReportToFirebase(report: any): Promise<void> 
       const stored = JSON.parse(localStorage.getItem("edusphere_counselor_reports") || "[]");
       stored.unshift({ ...report, ticketId: docId, createdAt: new Date().toISOString() });
       localStorage.setItem("edusphere_counselor_reports", JSON.stringify(stored.slice(0, 30)));
-    } catch {}
+    } catch { }
   }
 
   if (db && isFirebaseConfigured()) {
