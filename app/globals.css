@@ -84,6 +84,13 @@ body {
   color: var(--text-primary);
   font-family: 'Outfit', sans-serif;
   overflow-x: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* ========== NEOMORPHISM MIXINS ========== */
