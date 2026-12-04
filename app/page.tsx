@@ -1281,6 +1281,88 @@ export default function Home() {
     }
   }, []);
 
+  const downloadCredentialPhoto = (student: {
+    fullName: string;
+    studentId: string;
+    passId: string;
+    gradeLevel?: string;
+    strand?: string;
+    section?: string;
+    issuedAt?: string;
+  }) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 620;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Background
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Outer white card
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(60, 40, 780, 540, 28);
+    ctx.fill();
+
+    // Verified pill
+    ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+    ctx.beginPath();
+    ctx.roundRect(330, 72, 240, 34, 17);
+    ctx.fill();
+    ctx.fillStyle = "#059669";
+    ctx.font = "bold 14px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("● CREDENTIAL VERIFIED", 450, 94);
+
+    // Title & subtitle
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 30px system-ui, sans-serif";
+    ctx.fillText("EduSphere Academy", 450, 146);
+    ctx.fillStyle = "#64748b";
+    ctx.font = "500 16px system-ui, sans-serif";
+    ctx.fillText("Official Student Credential Verification", 450, 174);
+
+    // Dark credential box
+    const grad = ctx.createLinearGradient(110, 204, 790, 524);
+    grad.addColorStop(0, "#1e293b");
+    grad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(110, 204, 680, 320, 22);
+    ctx.fill();
+
+    // Student details
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 26px system-ui, sans-serif";
+    ctx.fillText(student.fullName, 148, 256);
+
+    ctx.fillStyle = "#60a5fa";
+    ctx.font = "700 17px system-ui, sans-serif";
+    ctx.fillText(`LRN: ${student.studentId}`, 148, 286);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "500 16px system-ui, sans-serif";
+    const lines = [
+      `Pass No: ${student.passId}`,
+      student.gradeLevel ? `Level: ${student.gradeLevel}` : "",
+      student.strand ? `Strand: ${student.strand}` : "",
+      student.section ? `Section: ${student.section}` : "",
+      `Issued: ${student.issuedAt || "AY 2026-2027"}`
+    ].filter(Boolean);
+
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, 148, 330 + idx * 32);
+    });
+
+    const link = document.createElement("a");
+    link.download = `EduSphere-Credential-${student.passId}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
   const [assessmentForm, setAssessmentForm] = useState({
     studentName: "",
     teacherName: "",
@@ -3121,29 +3203,37 @@ export default function Home() {
                                   </div>
                                 </div>
 
-                                {/* Real Scannable QR Code */}
+                                {/* Downloadable Official Student Credential Photo */}
                                 <div style={{ flexShrink: 0, textAlign: "center" }}>
-                                  {(() => {
-                                    const verifyPath = `/verify?passId=${encodeURIComponent(sDone.passId)}&lrn=${encodeURIComponent(sDone.studentId)}&name=${encodeURIComponent(sDone.fullName)}&grade=${encodeURIComponent(sDone.gradeLevel || "")}&strand=${encodeURIComponent(sDone.strand || "")}&section=${encodeURIComponent(sDone.section || "")}&issuedAt=${encodeURIComponent(sDone.issuedAt || "AY 2026-2027")}`;
-                                    const qrUrl = qrOrigin ? `${qrOrigin}${verifyPath}` : verifyPath;
-                                    return (
-                                      <a
-                                        href={verifyPath}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        style={{ display: "inline-block", textDecoration: "none" }}
-                                        title="Scan with camera or click to verify student admission status"
-                                      >
-                                        <ScannableQRCode
-                                          value={qrUrl}
-                                          size={96}
-                                          fgColor="#0f172a"
-                                          bgColor="#ffffff"
-                                          title="Scan with camera or click to verify student admission status"
-                                        />
-                                      </a>
-                                    );
-                                  })()}
+                                  <button
+                                    type="button"
+                                    onClick={() => downloadCredentialPhoto(sDone)}
+                                    title="Download Official Student Credential Verification Photo"
+                                    style={{
+                                      width: "126px",
+                                      height: "126px",
+                                      background: "#ffffff",
+                                      borderRadius: "16px",
+                                      border: "1px solid rgba(15,23,42,0.08)",
+                                      boxShadow: "0 4px 14px rgba(0,0,0,0.12)",
+                                      display: "flex",
+                                      flexDirection: "column",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      gap: "6px",
+                                      cursor: "pointer",
+                                      padding: "12px",
+                                      color: "#0f172a"
+                                    }}
+                                  >
+                                    <span style={{ fontSize: "1.9rem", lineHeight: 1 }}>📥</span>
+                                    <span style={{ fontSize: "0.7rem", fontWeight: "800", letterSpacing: "0.4px", color: "#0f172a" }}>
+                                      DOWNLOAD PHOTO
+                                    </span>
+                                    <span style={{ fontSize: "0.58rem", fontWeight: "600", color: "#64748b" }}>
+                                      Save Credential
+                                    </span>
+                                  </button>
                                 </div>
                               </div>
 
