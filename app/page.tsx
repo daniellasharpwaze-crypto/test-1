@@ -1261,29 +1261,51 @@ export default function Home() {
     }
   ];
 
-  const testimonials = [
-    {
-      name: "Dr. Roberto M. Reyes",
-      role: "High School Principal, Metropolitan Science Academy",
-      text: "EduSphere transformed our campus operations. One central pass for both students and instructors eliminated 90% of paperwork.",
-      rating: 5,
-      avatar: "RR"
-    },
-    {
-      name: "Prof. Maria Elena Santos",
-      role: "Department Chair, STEM & Natural Sciences",
-      text: "Setting up laboratory rosters and posting assignments takes seconds now. The mobile view makes checking attendance effortless.",
-      rating: 5,
-      avatar: "MS"
-    },
-    {
-      name: "Kirsten Andrea C.",
-      role: "Grade 11 Student & SSC President",
-      text: "Getting our digital ID pass and seeing schedules right on our phones without messy apps is the best upgrade our school ever had.",
-      rating: 5,
-      avatar: "KC"
+  const [assessmentForm, setAssessmentForm] = useState({
+    studentName: "",
+    teacherName: "",
+    subject: "",
+    clarity: 5,
+    engagement: 5,
+    feedback: 5,
+    comments: ""
+  });
+  const [assessmentSubmitted, setAssessmentSubmitted] = useState(false);
+  const [assessmentError, setAssessmentError] = useState("");
+  const [submittedAssessments, setSubmittedAssessments] = useState<
+    Array<{
+      studentName: string;
+      teacherName: string;
+      subject: string;
+      averageRating: number;
+      comments: string;
+      submittedAt: string;
+    }>
+  >([]);
+
+  const handleAssessmentSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!assessmentForm.teacherName.trim() || !assessmentForm.subject.trim()) {
+      setAssessmentError("Please enter both the teacher's name and the subject.");
+      return;
     }
-  ];
+    setAssessmentError("");
+    const avg = Number(
+      ((assessmentForm.clarity + assessmentForm.engagement + assessmentForm.feedback) / 3).toFixed(1)
+    );
+    setSubmittedAssessments(prev => [
+      {
+        studentName: assessmentForm.studentName.trim() || "Anonymous Student",
+        teacherName: assessmentForm.teacherName.trim(),
+        subject: assessmentForm.subject.trim(),
+        averageRating: avg,
+        comments: assessmentForm.comments.trim(),
+        submittedAt: "Just now"
+      },
+      ...prev
+    ]);
+    setAssessmentSubmitted(true);
+  };
 
 
   /* Hydrate joined clubs list */
@@ -1703,7 +1725,7 @@ export default function Home() {
                     </div>
                   </a>
 
-                  {/* Testimonials */}
+                  {/* Teacher Assessment */}
                   <a
                     href="/#testimonials"
                     onClick={() => setNavMenuOpen(false)}
@@ -1722,10 +1744,10 @@ export default function Home() {
                       boxShadow: "var(--neu-shadow-small)"
                     }}
                   >
-                    <span style={{ fontSize: "1.1rem" }}>💬</span>
+                    <span style={{ fontSize: "1.1rem" }}>📝</span>
                     <div style={{ textAlign: "left" }}>
-                      <div style={{ fontWeight: "700" }}>Testimonials</div>
-                      <div style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>Student & Faculty Reviews</div>
+                      <div style={{ fontWeight: "700" }}>Teacher Assessment</div>
+                      <div style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>Student Evaluation Form</div>
                     </div>
                   </a>
 
@@ -1842,7 +1864,7 @@ export default function Home() {
             { label: "Academic Modules", href: "#modules" },
             { label: "Campus Safety", href: "#safety" },
             { label: "Clubs & Guilds", href: "/campus-guild" },
-            { label: "School Community", href: "#testimonials" }
+            { label: "Teacher Assessment", href: "#testimonials" }
           ].map(item => (
             <a key={item.label} href={item.href} onClick={() => setMobileOpen(false)} style={{ width: "100%", maxWidth: "320px", textAlign: "center", padding: "12px", borderRadius: "14px", textDecoration: "none", color: "var(--text-title)", fontWeight: "700", fontSize: "0.92rem", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)" }}>
               {item.label}
@@ -3081,13 +3103,27 @@ export default function Home() {
 
                             {/* Real Scannable QR Code */}
                             <div style={{ flexShrink: 0, textAlign: "center" }}>
-                              <ScannableQRCode
-                                value={`https://edusphere.edu/verify?passId=${encodeURIComponent(sDone.passId)}&lrn=${encodeURIComponent(sDone.studentId)}&name=${encodeURIComponent(sDone.fullName)}`}
-                                size={96}
-                                fgColor="#0f172a"
-                                bgColor="#ffffff"
-                                title="Scan with camera to verify student admission status"
-                              />
+                              {(() => {
+                                const verifyPath = `/verify?passId=${encodeURIComponent(sDone.passId)}&lrn=${encodeURIComponent(sDone.studentId)}&name=${encodeURIComponent(sDone.fullName)}&grade=${encodeURIComponent(sDone.gradeLevel || "")}&strand=${encodeURIComponent(sDone.strand || "")}&section=${encodeURIComponent(sDone.section || "")}&issuedAt=${encodeURIComponent(sDone.issuedAt || "AY 2026-2027")}`;
+                                const qrUrl = typeof window !== "undefined" ? `${window.location.origin}${verifyPath}` : verifyPath;
+                                return (
+                                  <a
+                                    href={verifyPath}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{ display: "inline-block", textDecoration: "none" }}
+                                    title="Scan with camera or click to verify student admission status"
+                                  >
+                                    <ScannableQRCode
+                                      value={qrUrl}
+                                      size={96}
+                                      fgColor="#0f172a"
+                                      bgColor="#ffffff"
+                                      title="Scan with camera or click to verify student admission status"
+                                    />
+                                  </a>
+                                );
+                              })()}
                             </div>
                           </div>
 
@@ -3703,41 +3739,264 @@ export default function Home() {
 
 
 
-      {/* ===== TESTIMONIALS ===== */}
+      {/* ===== TEACHER ASSESSMENT FORM ===== */}
       <ScrollReveal delay={0.1}>
-        <section id="testimonials" style={{ padding: "30px 1rem 50px", maxWidth: "1200px", margin: "0 auto" }}>
+        <section id="testimonials" style={{ padding: "30px 1rem 50px", maxWidth: "820px", margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: "28px" }}>
             <div style={{ display: "inline-block", padding: "4px 14px", borderRadius: "30px", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", fontSize: "0.7rem", fontWeight: "700", color: "#8b5cf6", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "1px" }}>
-              Community Feedback
+              Teacher Assessment
             </div>
             <h2 style={{ fontSize: "1.8rem", fontWeight: "800", color: "var(--text-title)", letterSpacing: "-0.5px" }}>
-              Trusted by School Leaders & Students
+              Evaluate Your Teacher
             </h2>
+            <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginTop: "6px" }}>
+              Share constructive feedback on your instructor&apos;s teaching effectiveness, clarity, and support.
+            </p>
           </div>
 
-          <div className="testimonials-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
-            {testimonials.map((t, i) => (
-              <div key={i} style={{ background: "var(--neu-card)", borderRadius: "20px", padding: "22px 18px", boxShadow: "var(--neu-shadow-flat)", border: "1px solid var(--border-card)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                <div>
-                  <div style={{ display: "flex", gap: "2px", marginBottom: "10px", color: "#f59e0b" }}>
-                    {Array.from({ length: t.rating }).map((_, j) => <IconStar key={j} />)}
-                  </div>
-                  <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: "1.65", marginBottom: "16px", fontStyle: "italic" }}>
-                    "{t.text}"
-                  </p>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
-                  <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "linear-gradient(135deg, #3b82f6, #8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "800", fontSize: "0.78rem", flexShrink: 0 }}>
-                    {t.avatar}
+          <div style={{ background: "var(--neu-card)", borderRadius: "22px", padding: "26px 22px", boxShadow: "var(--neu-shadow-flat)", border: "1px solid var(--border-card)" }}>
+            {assessmentSubmitted ? (
+              <div style={{ textAlign: "center", padding: "20px 10px" }}>
+                <div style={{ fontSize: "2.2rem", marginBottom: "10px" }}>✅</div>
+                <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", marginBottom: "6px" }}>
+                  Assessment Submitted
+                </h3>
+                <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: "18px" }}>
+                  Thank you for evaluating <strong>{assessmentForm.teacherName}</strong> ({assessmentForm.subject}).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAssessmentSubmitted(false);
+                    setAssessmentForm({
+                      studentName: "",
+                      teacherName: "",
+                      subject: "",
+                      clarity: 5,
+                      engagement: 5,
+                      feedback: 5,
+                      comments: ""
+                    });
+                  }}
+                  style={{
+                    padding: "10px 20px",
+                    borderRadius: "12px",
+                    border: "none",
+                    background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+                    color: "white",
+                    fontWeight: "700",
+                    fontSize: "0.84rem",
+                    cursor: "pointer"
+                  }}
+                >
+                  Submit Another Evaluation
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleAssessmentSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "14px" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "6px" }}>
+                      Student Name (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={assessmentForm.studentName}
+                      onChange={e => setAssessmentForm(p => ({ ...p, studentName: e.target.value }))}
+                      placeholder="e.g., Juan Dela Cruz"
+                      style={{
+                        width: "100%",
+                        padding: "10px 12px",
+                        borderRadius: "12px",
+                        border: "1px solid var(--border-card)",
+                        background: "var(--neu-surface)",
+                        color: "var(--text-title)",
+                        fontSize: "0.82rem",
+                        outline: "none"
+                      }}
+                    />
                   </div>
                   <div>
-                    <div style={{ fontWeight: "800", color: "var(--text-title)", fontSize: "0.82rem" }}>{t.name}</div>
-                    <div style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>{t.role}</div>
+                    <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "6px" }}>
+                      Teacher / Instructor Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={assessmentForm.teacherName}
+                      onChange={e => setAssessmentForm(p => ({ ...p, teacherName: e.target.value }))}
+                      placeholder="e.g., Prof. Maria Elena Santos"
+                      style={{
+                        width: "100%",
+                        padding: "10px 12px",
+                        borderRadius: "12px",
+                        border: "1px solid var(--border-card)",
+                        background: "var(--neu-surface)",
+                        color: "var(--text-title)",
+                        fontSize: "0.82rem",
+                        outline: "none"
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "6px" }}>
+                      Subject / Course *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={assessmentForm.subject}
+                      onChange={e => setAssessmentForm(p => ({ ...p, subject: e.target.value }))}
+                      placeholder="e.g., STEM & Natural Sciences"
+                      style={{
+                        width: "100%",
+                        padding: "10px 12px",
+                        borderRadius: "12px",
+                        border: "1px solid var(--border-card)",
+                        background: "var(--neu-surface)",
+                        color: "var(--text-title)",
+                        fontSize: "0.82rem",
+                        outline: "none"
+                      }}
+                    />
                   </div>
                 </div>
-              </div>
-            ))}
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "14px" }}>
+                  {[
+                    { key: "clarity" as const, label: "Teaching Clarity & Mastery" },
+                    { key: "engagement" as const, label: "Classroom Engagement & Support" },
+                    { key: "feedback" as const, label: "Fairness & Timely Feedback" }
+                  ].map(criterion => (
+                    <div
+                      key={criterion.key}
+                      style={{
+                        padding: "12px 14px",
+                        borderRadius: "14px",
+                        background: "var(--neu-surface)",
+                        boxShadow: "var(--neu-shadow-small)"
+                      }}
+                    >
+                      <div style={{ fontSize: "0.76rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "8px" }}>
+                        {criterion.label}
+                      </div>
+                      <div style={{ display: "flex", gap: "6px" }}>
+                        {[1, 2, 3, 4, 5].map(star => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setAssessmentForm(p => ({ ...p, [criterion.key]: star }))}
+                            aria-label={`Rate ${criterion.label} ${star} out of 5`}
+                            style={{
+                              background: "none",
+                              border: "none",
+                              cursor: "pointer",
+                              padding: "2px",
+                              color: star <= assessmentForm[criterion.key] ? "#f59e0b" : "var(--text-muted)",
+                              opacity: star <= assessmentForm[criterion.key] ? 1 : 0.35,
+                              transition: "transform 0.15s"
+                            }}
+                          >
+                            <IconStar />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "6px" }}>
+                    Additional Comments & Suggestions
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={assessmentForm.comments}
+                    onChange={e => setAssessmentForm(p => ({ ...p, comments: e.target.value }))}
+                    placeholder="Share what your teacher does well and any areas for improvement..."
+                    style={{
+                      width: "100%",
+                      padding: "10px 12px",
+                      borderRadius: "12px",
+                      border: "1px solid var(--border-card)",
+                      background: "var(--neu-surface)",
+                      color: "var(--text-title)",
+                      fontSize: "0.82rem",
+                      resize: "vertical",
+                      outline: "none"
+                    }}
+                  />
+                </div>
+
+                {assessmentError && (
+                  <div style={{ fontSize: "0.78rem", color: "#ef4444", fontWeight: "600" }}>
+                    {assessmentError}
+                  </div>
+                )}
+
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <button
+                    type="submit"
+                    style={{
+                      padding: "11px 22px",
+                      borderRadius: "12px",
+                      border: "none",
+                      background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+                      color: "white",
+                      fontWeight: "700",
+                      fontSize: "0.86rem",
+                      cursor: "pointer",
+                      boxShadow: "var(--neu-shadow-small)"
+                    }}
+                  >
+                    Submit Assessment
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
+
+          {submittedAssessments.length > 0 && (
+            <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "10px" }}>
+              <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                Recent Evaluations ({submittedAssessments.length})
+              </div>
+              {submittedAssessments.map((item, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    background: "var(--neu-card)",
+                    borderRadius: "16px",
+                    padding: "14px 16px",
+                    boxShadow: "var(--neu-shadow-small)",
+                    border: "1px solid var(--border-card)",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "12px",
+                    flexWrap: "wrap"
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: "800", fontSize: "0.84rem", color: "var(--text-title)" }}>
+                      {item.teacherName} · <span style={{ fontWeight: "600", color: "var(--text-muted)" }}>{item.subject}</span>
+                    </div>
+                    {item.comments && (
+                      <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "4px" }}>
+                        &ldquo;{item.comments}&rdquo;
+                      </div>
+                    )}
+                    <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "4px" }}>
+                      By {item.studentName} · {item.submittedAt}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "#f59e0b", fontWeight: "800", fontSize: "0.86rem" }}>
+                    <IconStar /> {item.averageRating} / 5
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </ScrollReveal>
 
