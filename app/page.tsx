@@ -773,7 +773,7 @@ export default function Home() {
     setSForm(p => {
       const updated = { ...p, [field]: val };
       // Auto‑save to sessionStorage on every change
-      try { sessionStorage.setItem('edusphere_student_form', JSON.stringify(updated)); } catch {}
+      try { sessionStorage.setItem('edusphere_student_form', JSON.stringify(updated)); } catch { }
       return updated;
     });
     if (sErr[field]) setSErr(p => { const copy = { ...p }; delete copy[field]; return copy; });
@@ -1260,6 +1260,26 @@ export default function Home() {
       color: "#f59e0b"
     }
   ];
+
+  const [qrOrigin, setQrOrigin] = useState("");
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const { protocol, hostname, port, origin } = window.location;
+    if (hostname === "localhost" || hostname === "127.0.0.1") {
+      fetch("/api/host-info")
+        .then(r => r.json())
+        .then(data => {
+          if (data?.lanIp) {
+            setQrOrigin(`${protocol}//${data.lanIp}${port ? `:${port}` : ""}`);
+          } else {
+            setQrOrigin(origin);
+          }
+        })
+        .catch(() => setQrOrigin(origin));
+    } else {
+      setQrOrigin(origin);
+    }
+  }, []);
 
   const [assessmentForm, setAssessmentForm] = useState({
     studentName: "",
@@ -2585,1049 +2605,1049 @@ export default function Home() {
               {/* Form Card */}
               <div className="form-container" style={{ background: "var(--neu-surface)", borderRadius: "22px", boxShadow: "var(--neu-shadow-float)", padding: "26px 22px" }}>
 
-            {/* ===== GOAL CONVERSION TRACKER BANNER ===== */}
-            <div style={{ ...NEO_PRESSED, borderRadius: "16px", padding: "14px 18px", marginBottom: "22px" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px", flexWrap: "wrap", gap: "6px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <div style={{ color: accentColor }}><IconTarget /></div>
-                  <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)" }}>
-                    {isStudent && studentAuthMode === "login"
-                      ? "Goal: Registered Student Portal Authentication"
-                      : !isStudent && adminAuthMode === "login"
-                        ? "Goal: Registered Admin / Faculty Authentication"
-                        : goalTitle}
-                  </span>
-                </div>
-                <span style={{ fontSize: "0.74rem", fontWeight: "800", color: isSuccess ? "#10b981" : accentColor }}>
-                  {isStudent && studentAuthMode === "login"
-                    ? "Registered Student Access"
-                    : !isStudent && adminAuthMode === "login"
-                      ? "Registered Administrator Access"
-                      : isSuccess
-                        ? "100% GOAL CONVERTED!"
-                        : `${goalPercentage}% Converted (Step ${currentStep} of ${totalSteps})`}
-                </span>
-              </div>
-
-              {/* Progress Bar */}
-              <div style={{ height: "7px", borderRadius: "4px", background: "var(--neu-track)", overflow: "hidden" }}>
-                <div
-                  style={{
-                    height: "100%",
-                    width: (isStudent && studentAuthMode === "login") || (!isStudent && adminAuthMode === "login") ? "100%" : `${goalPercentage}%`,
-                    background: isSuccess || (isStudent && studentAuthMode === "login") || (!isStudent && adminAuthMode === "login") ? "linear-gradient(90deg, #10b981, #059669)" : accentGrad,
-                    borderRadius: "4px",
-                    transition: "width 0.4s ease"
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Multi-Step Wizard Indicator */}
-            {!isSuccess && (!isStudent ? adminAuthMode === "register" : studentAuthMode === "register") && (
-              <div style={{ display: "flex", gap: "6px", marginBottom: "26px", alignItems: "center", overflowX: "auto", paddingBottom: "4px" }}>
-                {currentSteps.map((s, idx) => {
-                  const num = idx + 1;
-                  const isDone = currentStep > num;
-                  const isActive = currentStep === num;
-                  return (
-                    <div key={s.label} style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1, minWidth: 0 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "5px", flexShrink: 0 }}>
-                        <div
-                          style={{
-                            width: "28px",
-                            height: "28px",
-                            borderRadius: "50%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontWeight: "800",
-                            fontSize: "0.72rem",
-                            background: isDone
-                              ? "linear-gradient(135deg, #10b981, #059669)"
-                              : isActive
-                                ? accentGrad
-                                : "var(--neu-surface)",
-                            color: isDone || isActive ? "white" : "#94a3b8",
-                            boxShadow: isDone || isActive
-                              ? "2px 2px 6px rgba(0,0,0,0.15)"
-                              : "var(--neu-shadow-input)",
-                            transition: "all 0.3s"
-                          }}
-                        >
-                          {isDone ? <IconCheck size={13} /> : num}
-                        </div>
-                        <span style={{ fontSize: "0.72rem", fontWeight: "700", color: isActive ? "var(--text-title)" : "#94a3b8", whiteSpace: "nowrap" }}>
-                          {s.label}
-                        </span>
-                      </div>
-                      {idx < currentSteps.length - 1 && (
-                        <div style={{ flex: 1, height: "2px", borderRadius: "2px", background: isDone ? "#10b981" : "var(--neu-track)", minWidth: "6px" }} />
-                      )}
+                {/* ===== GOAL CONVERSION TRACKER BANNER ===== */}
+                <div style={{ ...NEO_PRESSED, borderRadius: "16px", padding: "14px 18px", marginBottom: "22px" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px", flexWrap: "wrap", gap: "6px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                      <div style={{ color: accentColor }}><IconTarget /></div>
+                      <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)" }}>
+                        {isStudent && studentAuthMode === "login"
+                          ? "Goal: Registered Student Portal Authentication"
+                          : !isStudent && adminAuthMode === "login"
+                            ? "Goal: Registered Admin / Faculty Authentication"
+                            : goalTitle}
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* ===== STUDENT WIZARD PAGES OR LOGIN BOX ===== */}
-            {isStudent && (
-              <>
-                {studentAuthMode === "login" ? (
-                  /* LOG IN BOX FOR REGISTERED STUDENTS */
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "8px" }}>
-                      <div>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: 0 }}>Registered Student Login</h3>
-                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "2px 0 0" }}>Sign in with your Student ID / LRN or Email to retrieve your pass</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLoginForm({ identifier: "LRN-2026-48910", password: "StudentPass@2026" });
-                        }}
-                        style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#3b82f6", fontSize: "0.78rem", padding: "6px 12px" }}
-                      >
-                        <IconSparkles size={13} /> Demo Fill
-                      </button>
-                    </div>
-
-                    <form onSubmit={handleStudentLogin} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                      <div>
-                        <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Student ID / LRN or Email *</label>
-                        <input
-                          type="text"
-                          value={loginForm.identifier}
-                          onChange={e => setLoginForm(p => ({ ...p, identifier: e.target.value }))}
-                          placeholder="e.g. LRN-2026-48910 or student@edusphere.edu"
-                          style={iStyle(!!loginErr)}
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Password *</label>
-                        <div style={{ position: "relative" }}>
-                          <input
-                            type={showLoginPwd ? "text" : "password"}
-                            value={loginForm.password}
-                            onChange={e => setLoginForm(p => ({ ...p, password: e.target.value }))}
-                            placeholder="Enter your student password"
-                            style={{ ...iStyle(!!loginErr), paddingRight: "38px" }}
-                            required
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowLoginPwd(p => !p)}
-                            style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
-                          >
-                            {showLoginPwd ? <IconEyeOff /> : <IconEye />}
-                          </button>
-                        </div>
-                      </div>
-
-                      {loginErr && (
-                        <div style={{ padding: "10px 14px", borderRadius: "10px", background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.25)", color: "#ef4444", fontSize: "0.8rem", fontWeight: "600" }}>
-                          {loginErr}
-                        </div>
-                      )}
-
-                      {/* Action buttons: Register button located at the SAME PLACE (bottom left) as the Log In button! */}
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "18px" }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setStudentAuthMode("register");
-                            setLoginErr("");
-                          }}
-                          style={{
-                            ...minBtnStyle,
-                            background: "var(--neu-surface)",
-                            color: "#3b82f6",
-                            boxShadow: "var(--neu-shadow-small)"
-                          }}
-                        >
-                          Register
-                        </button>
-                        <button
-                          type="submit"
-                          style={{
-                            ...minBtnStyle,
-                            background: accentGrad,
-                            color: "white",
-                            boxShadow: `3px 3px 8px ${accentColor}44`
-                          }}
-                        >
-                          Sign In to Portal <IconArrow size={14} />
-                        </button>
-                      </div>
-                    </form>
+                    <span style={{ fontSize: "0.74rem", fontWeight: "800", color: isSuccess ? "#10b981" : accentColor }}>
+                      {isStudent && studentAuthMode === "login"
+                        ? "Registered Student Access"
+                        : !isStudent && adminAuthMode === "login"
+                          ? "Registered Administrator Access"
+                          : isSuccess
+                            ? "100% GOAL CONVERTED!"
+                            : `${goalPercentage}% Converted (Step ${currentStep} of ${totalSteps})`}
+                    </span>
                   </div>
-                ) : (
-                  <>
-                    {/* Step 1: Identification */}
-                    {sStep === 1 && (
-                      <div>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "8px" }}>
-                          <div>
-                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: 0 }}>Student Identification</h3>
-                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "2px 0 0" }}>Milestone 1: Verify your LRN and official grade level</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={demoS}
-                            style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#3b82f6", fontSize: "0.78rem", padding: "6px 12px" }}
-                          >
-                            <IconSparkles size={13} /> Auto Demo
-                          </button>
-                        </div>
 
-                        <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-                          <div style={{ gridColumn: "span 2" }}>
-                            <PhotoUpload
-                              photo={sForm.photo || ""}
-                              onPhotoChange={(newPhoto) => chS("photo", newPhoto)}
-                              studentName={sForm.fullName}
-                            />
-                          </div>
+                  {/* Progress Bar */}
+                  <div style={{ height: "7px", borderRadius: "4px", background: "var(--neu-track)", overflow: "hidden" }}>
+                    <div
+                      style={{
+                        height: "100%",
+                        width: (isStudent && studentAuthMode === "login") || (!isStudent && adminAuthMode === "login") ? "100%" : `${goalPercentage}%`,
+                        background: isSuccess || (isStudent && studentAuthMode === "login") || (!isStudent && adminAuthMode === "login") ? "linear-gradient(90deg, #10b981, #059669)" : accentGrad,
+                        borderRadius: "4px",
+                        transition: "width 0.4s ease"
+                      }}
+                    />
+                  </div>
+                </div>
 
-                          <div style={{ gridColumn: "span 2" }}>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Full Official Name *</label>
-                            <input type="text" value={sForm.fullName} onChange={e => chS("fullName", e.target.value)} placeholder="e.g. Janelle Marie Gomez" style={iStyle(!!sErr.fullName)} />
-                            {sErr.fullName && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.fullName}</span>}
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Student ID / LRN *</label>
-                            <input type="text" value={sForm.studentId} onChange={e => chS("studentId", e.target.value)} placeholder="e.g. LRN-2026-48910" style={iStyle(!!sErr.studentId)} />
-                            {sErr.studentId && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.studentId}</span>}
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Student Email *</label>
-                            <input type="email" value={sForm.email} onChange={e => chS("email", e.target.value)} placeholder="student@edusphere.edu" style={iStyle(!!sErr.email)} />
-                            {sErr.email && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.email}</span>}
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Grade Level</label>
-                            <select value={sForm.gradeLevel} onChange={e => chS("gradeLevel", e.target.value)} style={iStyle()}>
-                              {["Grade 7 - Junior High", "Grade 8 - Junior High", "Grade 9 - Junior High", "Grade 10 - Junior High", "Grade 11 - Senior High", "Grade 12 - Senior High", "Undergraduate - 1st Year", "Undergraduate - 2nd Year", "Undergraduate - 3rd Year", "Undergraduate - 4th Year"].map(g => (
-                                <option key={g}>{g}</option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Academic Strand / Track</label>
-                            <select value={sForm.strand} onChange={e => chS("strand", e.target.value)} style={iStyle()}>
-                              {["STEM (Science, Tech, Eng & Math)", "ABM (Accountancy & Business)", "HUMSS (Humanities & Social Sci)", "TVL / ICT & Computer Science", "GAS (General Academic Strand)", "Arts & Design Track"].map(s => (
-                                <option key={s}>{s}</option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div style={{ gridColumn: "span 2" }}>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Section / Advisory Room</label>
-                            <input type="text" value={sForm.section} onChange={e => chS("section", e.target.value)} placeholder="e.g. Archimedes / St. Jude / Section 1" style={iStyle()} />
-                          </div>
-                        </div>
-
-                        {/* Minimal Nav Buttons: Log In button on LEFT side below Section; Next on right */}
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginTop: "24px" }}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setStudentAuthMode("login");
-                              setLoginErr("");
-                            }}
-                            style={{
-                              ...minBtnStyle,
-                              background: "var(--neu-surface)",
-                              color: "#3b82f6",
-                              boxShadow: "var(--neu-shadow-small)",
-                              whiteSpace: "nowrap"
-                            }}
-                          >
-                            Log In
-                          </button>
-                          <button
-                            type="button"
-                            onClick={nextS}
-                            style={{
-                              ...minBtnStyle,
-                              background: accentGrad,
-                              color: "white",
-                              boxShadow: `3px 3px 8px ${accentColor}44`,
-                              whiteSpace: "nowrap"
-                            }}
-                          >
-                            Next: Guardian Contact <IconArrow size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Step 2: Guardian */}
-                    {sStep === 2 && (
-                      <div>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Parent & Guardian Contact</h3>
-                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Milestone 2: Campus safety & emergency gate notification</p>
-
-                        <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-                          <div style={{ gridColumn: "span 2" }}>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Parent / Guardian Full Name *</label>
-                            <input type="text" value={sForm.guardianName} onChange={e => chS("guardianName", e.target.value)} placeholder="e.g. Maria Corazon Gomez (Mother)" style={iStyle(!!sErr.guardianName)} />
-                            {sErr.guardianName && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.guardianName}</span>}
-                          </div>
-
-                          <div style={{ gridColumn: "span 2" }}>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Emergency Mobile Number *</label>
-                            <input type="tel" value={sForm.guardianPhone} onChange={e => chS("guardianPhone", e.target.value)} placeholder="e.g. +63 (917) 845-2901" style={iStyle(!!sErr.guardianPhone)} />
-                            {sErr.guardianPhone && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.guardianPhone}</span>}
-                          </div>
-                        </div>
-
-                        <div style={{ marginTop: "14px", padding: "12px", borderRadius: "12px", background: "rgba(59,130,246,0.06)", border: "1px solid rgba(59,130,246,0.15)" }}>
-                          <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: 0, lineHeight: "1.5" }}>
-                            🛡️ <strong>Safety Guarantee:</strong> Emergency contacts are FERPA-encrypted and notified only on campus entrance or medical triage.
-                          </p>
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
-                          <button type="button" onClick={prevS} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
-                            ← Back
-                          </button>
-                          <button type="button" onClick={nextS} style={{ ...minBtnStyle, background: accentGrad, color: "white", boxShadow: `3px 3px 8px ${accentColor}44` }}>
-                            Next: Clubs & Interests <IconArrow size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Step 3: Clubs */}
-                    {sStep === 3 && (
-                      <div>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Co-Curricular Clubs & Guilds</h3>
-                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Milestone 3: Select student activities to be printed on your digital pass</p>
-
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                          {["Robotics & AI Club", "Debate & Speech Society", "Campus Journalism", "Mathematics Olympiad", "Performing Arts", "Varsity Athletics", "Environmental Club", "Peer Counseling"].map(item => {
-                            const sel = sForm.interests.includes(item);
-                            return (
-                              <button
-                                key={item}
-                                type="button"
-                                onClick={() => toggleInterest(item)}
-                                style={{
-                                  ...minBtnStyle,
-                                  padding: "7px 14px",
-                                  fontSize: "0.78rem",
-                                  background: sel ? accentGrad : "var(--neu-surface)",
-                                  color: sel ? "white" : "var(--text-muted)",
-                                  boxShadow: sel ? "inset 2px 2px 4px rgba(0,0,0,0.2)" : "var(--neu-shadow-small)"
-                                }}
-                              >
-                                {sel ? "✓ " : "+ "}{item}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
-                          <button type="button" onClick={prevS} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
-                            ← Back
-                          </button>
-                          <button type="button" onClick={nextS} style={{ ...minBtnStyle, background: accentGrad, color: "white", boxShadow: `3px 3px 8px ${accentColor}44` }}>
-                            Next: Security & Finish <IconArrow size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Step 4: Security */}
-                    {sStep === 4 && (
-                      <div>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Portal Security & Policy</h3>
-                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Final Milestone: Create your access password and confirm safety terms</p>
-
-                        <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Create Password *</label>
-                            <div style={{ position: "relative" }}>
-                              <input type={showSPwd ? "text" : "password"} value={sForm.password} onChange={e => chS("password", e.target.value)} placeholder="Min. 6 chars" style={{ ...iStyle(!!sErr.password), paddingRight: "38px" }} />
-                              <button type="button" onClick={() => setShowSPwd(p => !p)} style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
-                                {showSPwd ? <IconEyeOff /> : <IconEye />}
-                              </button>
-                            </div>
-                            {sErr.password && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.password}</span>}
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Confirm Password *</label>
-                            <input type={showSPwd ? "text" : "password"} value={sForm.confirmPassword} onChange={e => chS("confirmPassword", e.target.value)} placeholder="Re-enter password" style={iStyle(!!sErr.confirmPassword)} />
-                            {sErr.confirmPassword && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.confirmPassword}</span>}
-                          </div>
-                        </div>
-
-                        <div style={{ ...NEO_PRESSED, borderRadius: "12px", padding: "12px 14px" }}>
-                          <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", cursor: "pointer" }}>
-                            <input type="checkbox" checked={sForm.agreeTerms} onChange={e => chS("agreeTerms", e.target.checked)} style={{ marginTop: "3px", width: "16px", height: "16px", accentColor: "#3b82f6", flexShrink: 0 }} />
-                            <span style={{ fontSize: "0.8rem", color: "var(--text-body)", lineHeight: "1.5" }}>
-                              I accept the <strong>Student Code of Honor</strong> and the{" "}
-                              <button type="button" onClick={e => { e.preventDefault(); setLegal({ open: true, tab: "privacy" }); }} style={{ background: "none", border: "none", padding: 0, color: "#3b82f6", fontWeight: "700", textDecoration: "underline", cursor: "pointer" }}>FERPA Data Shield</button> &{" "}
-                              <button type="button" onClick={e => { e.preventDefault(); setLegal({ open: true, tab: "safety" }); }} style={{ background: "none", border: "none", padding: 0, color: "#10b981", fontWeight: "700", textDecoration: "underline", cursor: "pointer" }}>Anti-Bullying Charter</button>.
-                            </span>
-                          </label>
-                          {sErr.agreeTerms && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "4px", display: "block" }}>{sErr.agreeTerms}</span>}
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
-                          <button type="button" onClick={prevS} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
-                            ← Back
-                          </button>
-                          <button
-                            type="button"
-                            onClick={nextS}
-                            disabled={sSubmitting}
-                            style={{
-                              ...minBtnStyle,
-                              background: "linear-gradient(135deg, #10b981, #059669)",
-                              color: "white",
-                              boxShadow: "3px 3px 10px rgba(16,185,129,0.4)",
-                              opacity: sSubmitting ? 0.7 : 1
-                            }}
-                          >
-                            {sSubmitting ? "Generating Pass..." : "Convert Goal & Issue Pass →"}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Step 5: Goal Conversion Success */}
-                    {sStep === 5 && sDone && (
-                      <div style={{ textAlign: "center", padding: "10px 0" }}>
-                        <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "linear-gradient(135deg, #10b981, #059669)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", color: "white", boxShadow: "0 6px 16px rgba(16,185,129,0.35)" }}>
-                          <IconCheck size={28} />
-                        </div>
-
-                        <div style={{ display: "inline-block", padding: "3px 12px", borderRadius: "20px", background: "rgba(16,185,129,0.15)", color: "#059669", fontWeight: "800", fontSize: "0.72rem", marginBottom: "8px" }}>
-                          100% GOAL CONVERTED • PASS VERIFIED
-                        </div>
-
-                        <h3 style={{ fontSize: "1.5rem", fontWeight: "800", color: "var(--text-title)", marginBottom: "6px" }}>
-                          Welcome, {sDone.fullName}! 🎓
-                        </h3>
-                        <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", maxWidth: "440px", margin: "0 auto 18px", lineHeight: "1.6" }}>
-                          Your digital admission pass is verified. Show this ID to your adviser or gate terminal.
-                        </p>
-
-                        {/* Official Physical / Digital Student ID Card */}
-                        <div
-                          style={{
-                            background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
-                            borderRadius: "22px",
-                            padding: "22px 20px",
-                            color: "white",
-                            marginBottom: "20px",
-                            boxShadow: "0 16px 36px rgba(15,23,42,0.35), 0 0 0 1px rgba(255,255,255,0.1)",
-                            position: "relative",
-                            overflow: "hidden",
-                            textAlign: "left"
-                          }}
-                        >
-                          {/* Card Header */}
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255,255,255,0.12)", paddingBottom: "12px", marginBottom: "16px" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                              <div style={{ width: "32px", height: "32px", borderRadius: "10px", background: "linear-gradient(135deg, #3b82f6, #1d4ed8)", display: "flex", alignItems: "center", justifyContent: "center", color: "white" }}>
-                                <IconGraduationCap size={18} />
-                              </div>
-                              <div>
-                                <div style={{ fontWeight: "900", fontSize: "0.85rem", letterSpacing: "1px", textTransform: "uppercase" }}>EDUSPHERE ACADEMY</div>
-                                <div style={{ fontSize: "0.62rem", color: "#94a3b8", letterSpacing: "0.5px" }}>OFFICIAL STUDENT CREDENTIAL PASS</div>
-                              </div>
-                            </div>
-                            <span style={{ fontSize: "0.66rem", fontWeight: "800", background: "rgba(16,185,129,0.2)", color: "#34d399", padding: "3px 8px", borderRadius: "8px", border: "1px solid rgba(16,185,129,0.4)" }}>
-                              ● ACTIVE VERIFIED
-                            </span>
-                          </div>
-
-                          {/* Card Body with Photo + Details + Real Scannable QR Code */}
-                          <div style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
-                            {/* Student Portrait */}
+                {/* Multi-Step Wizard Indicator */}
+                {!isSuccess && (!isStudent ? adminAuthMode === "register" : studentAuthMode === "register") && (
+                  <div style={{ display: "flex", gap: "6px", marginBottom: "26px", alignItems: "center", overflowX: "auto", paddingBottom: "4px" }}>
+                    {currentSteps.map((s, idx) => {
+                      const num = idx + 1;
+                      const isDone = currentStep > num;
+                      const isActive = currentStep === num;
+                      return (
+                        <div key={s.label} style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1, minWidth: 0 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "5px", flexShrink: 0 }}>
                             <div
                               style={{
-                                width: "90px",
-                                height: "105px",
-                                borderRadius: "14px",
-                                background: sDone.photo ? "transparent" : "linear-gradient(135deg, #3b82f6, #1e40af)",
-                                border: "2px solid rgba(255,255,255,0.3)",
-                                boxShadow: "0 6px 14px rgba(0,0,0,0.3)",
-                                overflow: "hidden",
+                                width: "28px",
+                                height: "28px",
+                                borderRadius: "50%",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                flexShrink: 0
+                                fontWeight: "800",
+                                fontSize: "0.72rem",
+                                background: isDone
+                                  ? "linear-gradient(135deg, #10b981, #059669)"
+                                  : isActive
+                                    ? accentGrad
+                                    : "var(--neu-surface)",
+                                color: isDone || isActive ? "white" : "#94a3b8",
+                                boxShadow: isDone || isActive
+                                  ? "2px 2px 6px rgba(0,0,0,0.15)"
+                                  : "var(--neu-shadow-input)",
+                                transition: "all 0.3s"
                               }}
                             >
-                              {sDone.photo ? (
-                                <img
-                                  src={sDone.photo}
-                                  alt={sDone.fullName}
-                                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                                />
-                              ) : (
-                                <div style={{ textAlign: "center" }}>
-                                  <div style={{ fontSize: "1.6rem", fontWeight: "900", color: "white" }}>
-                                    {sDone.fullName ? sDone.fullName.split(" ").filter(Boolean).slice(0, 2).map((n: string) => n[0].toUpperCase()).join("") : "ST"}
-                                  </div>
-                                  <div style={{ fontSize: "0.58rem", color: "#93c5fd", fontWeight: "700", marginTop: "2px" }}>PORTRAIT</div>
-                                </div>
-                              )}
+                              {isDone ? <IconCheck size={13} /> : num}
                             </div>
-
-                            {/* Student Metadata */}
-                            <div style={{ flex: 1, minWidth: "180px" }}>
-                              <div style={{ fontSize: "1.15rem", fontWeight: "900", color: "white", letterSpacing: "-0.3px", marginBottom: "3px" }}>
-                                {sDone.fullName}
-                              </div>
-                              <div style={{ fontSize: "0.76rem", color: "#60a5fa", fontWeight: "800", marginBottom: "6px" }}>
-                                LRN: {sDone.studentId}
-                              </div>
-                              <div style={{ fontSize: "0.72rem", color: "#cbd5e1", lineHeight: "1.4" }}>
-                                <div><strong>Level:</strong> {sDone.gradeLevel}</div>
-                                <div><strong>Strand:</strong> {sDone.strand}</div>
-                                <div><strong>Section:</strong> {sDone.section}</div>
-                              </div>
-                            </div>
-
-                            {/* Real Scannable QR Code */}
-                            <div style={{ flexShrink: 0, textAlign: "center" }}>
-                              {(() => {
-                                const verifyPath = `/verify?passId=${encodeURIComponent(sDone.passId)}&lrn=${encodeURIComponent(sDone.studentId)}&name=${encodeURIComponent(sDone.fullName)}&grade=${encodeURIComponent(sDone.gradeLevel || "")}&strand=${encodeURIComponent(sDone.strand || "")}&section=${encodeURIComponent(sDone.section || "")}&issuedAt=${encodeURIComponent(sDone.issuedAt || "AY 2026-2027")}`;
-                                const qrUrl = typeof window !== "undefined" ? `${window.location.origin}${verifyPath}` : verifyPath;
-                                return (
-                                  <a
-                                    href={verifyPath}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    style={{ display: "inline-block", textDecoration: "none" }}
-                                    title="Scan with camera or click to verify student admission status"
-                                  >
-                                    <ScannableQRCode
-                                      value={qrUrl}
-                                      size={96}
-                                      fgColor="#0f172a"
-                                      bgColor="#ffffff"
-                                      title="Scan with camera or click to verify student admission status"
-                                    />
-                                  </a>
-                                );
-                              })()}
-                            </div>
+                            <span style={{ fontSize: "0.72rem", fontWeight: "700", color: isActive ? "var(--text-title)" : "#94a3b8", whiteSpace: "nowrap" }}>
+                              {s.label}
+                            </span>
                           </div>
-
-                          {/* Card Footer */}
-                          <div style={{ marginTop: "14px", paddingTop: "10px", borderTop: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.64rem", color: "#94a3b8" }}>
-                            <span>PASS NO: <strong>{sDone.passId}</strong></span>
-                            <span>ISSUED: {sDone.issuedAt || "AY 2026-2027"}</span>
-                          </div>
+                          {idx < currentSteps.length - 1 && (
+                            <div style={{ flex: 1, height: "2px", borderRadius: "2px", background: isDone ? "#10b981" : "var(--neu-track)", minWidth: "6px" }} />
+                          )}
                         </div>
-
-                        {/* Pass Summary Details */}
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "10px", textAlign: "left", marginBottom: "20px" }}>
-                          {[
-                            { label: "Pass Number", color: "#3b82f6", val: sDone.passId, sub: `LRN: ${sDone.studentId}` },
-                            { label: "Class Placement", color: "#10b981", val: sDone.gradeLevel, sub: sDone.section },
-                            { label: "Safety Roster", color: "#8b5cf6", val: sDone.guardianName, sub: sDone.guardianPhone }
-                          ].map(card => (
-                            <div key={card.label} style={{ ...NEO_PRESSED, borderRadius: "12px", padding: "12px" }}>
-                              <div style={{ fontSize: "0.65rem", fontWeight: "700", color: card.color, textTransform: "uppercase", marginBottom: "3px" }}>{card.label}</div>
-                              <div style={{ fontSize: "0.86rem", fontWeight: "800", color: "var(--text-title)" }}>{card.val}</div>
-                              <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px" }}>{card.sub}</div>
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Official Academic Performance & Attendance Section (Accurate to Teacher Records) */}
-                        <div style={{
-                          background: "var(--neu-surface)",
-                          borderRadius: "18px",
-                          boxShadow: "var(--neu-shadow-pressed)",
-                          padding: "18px",
-                          textAlign: "left",
-                          marginBottom: "20px"
-                        }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "8px" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                              <div style={{ width: "32px", height: "32px", borderRadius: "10px", background: "linear-gradient(135deg, #3b82f6, #1d4ed8)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", flexShrink: 0 }}>
-                                <IconBookOpen size={16} />
-                              </div>
-                              <div>
-                                <div style={{ fontSize: "0.88rem", fontWeight: "800", color: "var(--text-title)" }}>Official Academic & Attendance Telemetry</div>
-                                <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>Live synchronized with Faculty Gradebook</div>
-                              </div>
-                            </div>
-                            <div style={{ display: "flex", alignItems: "center", gap: "5px", background: "rgba(16,185,129,0.12)", color: "#059669", padding: "3px 10px", borderRadius: "12px", fontSize: "0.72rem", fontWeight: "700" }}>
-                              <IconCheck size={13} /> Verified by Faculty
-                            </div>
-                          </div>
-
-                          {/* Attendance Status Bar */}
-                          <div style={{ background: "var(--neu-surface)", borderRadius: "12px", boxShadow: "var(--neu-shadow-small)", padding: "12px", marginBottom: "14px" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                              <span style={{ fontSize: "0.75rem", fontWeight: "700", color: "var(--text-body)" }}>Verified Student Attendance Rate</span>
-                              <span style={{ fontSize: "0.95rem", fontWeight: "800", color: "#0284c7" }}>
-                                {studentAttendance || "98.4%"}
-                              </span>
-                            </div>
-                            <div style={{ height: "6px", borderRadius: "4px", background: "var(--neu-track)", overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: (studentAttendance || "98.4%").includes("%") ? (studentAttendance || "98.4%") : `${studentAttendance || "98.4"}%`, background: "linear-gradient(90deg, #3b82f6, #10b981)", borderRadius: "4px" }} />
-                            </div>
-                          </div>
-
-                          {/* Subject Breakdown */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                            {[
-                              { course: "Advanced Mathematics", defaultGrade: "95", defaultAtt: "98.4%", teacher: "Prof. Maria Elena Santos" },
-                              { course: "Physics 101", defaultGrade: "92", defaultAtt: "97.5%", teacher: "Dr. Albert Ramos" },
-                              { course: "Computer Science II", defaultGrade: "96", defaultAtt: "99.0%", teacher: "Engr. David Tan" }
-                            ].map(item => {
-                              const r1 = gradesRoster[`${sDone.studentId}_${item.course}`];
-                              const r2 = gradesRoster[`LRN-2026-48910_${item.course}`];
-                              const r3 = gradesRoster[`LRN-001_${item.course}`];
-                              const record = r1 || r2 || r3;
-
-                              const gradeVal = record?.grade || item.defaultGrade;
-                              const attVal = record?.attendance || item.defaultAtt;
-                              const teacherVal = record?.teacher || item.teacher;
-
-                              return (
-                                <div
-                                  key={item.course}
-                                  style={{
-                                    display: "grid",
-                                    gridTemplateColumns: "1.6fr 1fr 1fr 1fr",
-                                    gap: "8px",
-                                    alignItems: "center",
-                                    background: "var(--neu-surface)",
-                                    padding: "8px 12px",
-                                    borderRadius: "10px",
-                                    boxShadow: "var(--neu-shadow-small)"
-                                  }}
-                                >
-                                  <div>
-                                    <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "var(--text-title)" }}>{item.course}</div>
-                                    <div style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>{teacherVal}</div>
-                                  </div>
-                                  <div style={{ textAlign: "center" }}>
-                                    <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: "600" }}>Attendance</div>
-                                    <div style={{ fontSize: "0.82rem", fontWeight: "800", color: "#0284c7" }}>{attVal}</div>
-                                  </div>
-                                  <div style={{ textAlign: "center" }}>
-                                    <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: "600" }}>Final Grade</div>
-                                    <div style={{ fontSize: "0.88rem", fontWeight: "800", color: "#10b981" }}>{gradeVal}</div>
-                                  </div>
-                                  <div style={{ textAlign: "right" }}>
-                                    <span style={{ fontSize: "0.65rem", padding: "2px 6px", borderRadius: "6px", background: "rgba(16,185,129,0.15)", color: "#059669", fontWeight: "700" }}>
-                                      Verified
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Minimal Action Buttons */}
-                        <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
-                          <button
-                            type="button"
-                            onClick={() => window.print()}
-                            style={{ ...minBtnStyle, background: "linear-gradient(135deg, #3b82f6, #2563eb)", color: "white", boxShadow: "3px 3px 8px rgba(37,99,235,0.35)" }}
-                          >
-                            🖨️ Print / Save ID Badge
-                          </button>
-                          <button
-                            type="button"
-                            onClick={downloadS}
-                            style={{ ...minBtnStyle, background: "linear-gradient(135deg, #10b981, #059669)", color: "white", boxShadow: "3px 3px 8px rgba(16,185,129,0.35)" }}
-                          >
-                            <IconFileText /> Download Pass (.txt)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => copyCredential(sDone.passId)}
-                            style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-title)" }}
-                          >
-                            <IconCopy /> {copiedPass ? "Copied!" : "Copy Pass ID"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleSignOut}
-                            style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}
-                          >
-                            <IconRotate /> Reset
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-              </>
-            )}
-
-            {/* ===== FACULTY WIZARD PAGES OR LOGIN BOX ===== */}
-            {!isStudent && (
-              <>
-                {adminAuthMode === "login" ? (
-                  /* LOG IN BOX FOR REGISTERED FACULTY / ADMIN */
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "8px" }}>
-                      <div>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: 0 }}>Registered Admin / Faculty Login</h3>
-                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "2px 0 0" }}>Sign in with your Faculty ID or Email to retrieve your clearance</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAdminLoginForm({ identifier: "FAC-ADM-2026-004", password: "PrincipalMaster@2026" });
-                        }}
-                        style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#8b5cf6", fontSize: "0.78rem", padding: "6px 12px" }}
-                      >
-                        <IconSparkles size={13} /> Demo Fill
-                      </button>
-                    </div>
-
-                    <form onSubmit={handleAdminLogin} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                      <div>
-                        <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Faculty / Employee ID or Email *</label>
-                        <input
-                          type="text"
-                          value={adminLoginForm.identifier}
-                          onChange={e => setAdminLoginForm(p => ({ ...p, identifier: e.target.value }))}
-                          placeholder="e.g. FAC-ADM-2026-004 or faculty@edusphere.edu"
-                          style={iStyle(!!adminLoginErr)}
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Password *</label>
-                        <div style={{ position: "relative" }}>
-                          <input
-                            type={showAdminLoginPwd ? "text" : "password"}
-                            value={adminLoginForm.password}
-                            onChange={e => setAdminLoginForm(p => ({ ...p, password: e.target.value }))}
-                            placeholder="Enter your administrative password"
-                            style={{ ...iStyle(!!adminLoginErr), paddingRight: "38px" }}
-                            required
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowAdminLoginPwd(p => !p)}
-                            style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
-                          >
-                            {showAdminLoginPwd ? <IconEyeOff /> : <IconEye />}
-                          </button>
-                        </div>
-                      </div>
-
-                      {adminLoginErr && (
-                        <div style={{ padding: "10px 14px", borderRadius: "10px", background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.25)", color: "#ef4444", fontSize: "0.8rem", fontWeight: "600" }}>
-                          {adminLoginErr}
-                        </div>
-                      )}
-
-                      {/* Action buttons: Register button located at bottom left; Sign In on right */}
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "18px" }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAdminAuthMode("register");
-                            setAdminLoginErr("");
-                          }}
-                          style={{
-                            ...minBtnStyle,
-                            background: "var(--neu-surface)",
-                            color: "#8b5cf6",
-                            boxShadow: "var(--neu-shadow-small)"
-                          }}
-                        >
-                          Register
-                        </button>
-                        <button
-                          type="submit"
-                          style={{
-                            ...minBtnStyle,
-                            background: accentGrad,
-                            color: "white",
-                            boxShadow: `3px 3px 8px ${accentColor}44`
-                          }}
-                        >
-                          Sign In to Portal <IconArrow size={14} />
-                        </button>
-                      </div>
-                    </form>
+                      );
+                    })}
                   </div>
-                ) : (
+                )}
+
+                {/* ===== STUDENT WIZARD PAGES OR LOGIN BOX ===== */}
+                {isStudent && (
                   <>
-                    {/* Step 1: Faculty Profile */}
-                    {fStep === 1 && (
+                    {studentAuthMode === "login" ? (
+                      /* LOG IN BOX FOR REGISTERED STUDENTS */
                       <div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "8px" }}>
                           <div>
-                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: 0 }}>Faculty Profile</h3>
-                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "2px 0 0" }}>Milestone 1: Verify your educator credentials and school post</p>
+                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: 0 }}>Registered Student Login</h3>
+                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "2px 0 0" }}>Sign in with your Student ID / LRN or Email to retrieve your pass</p>
                           </div>
-                          <button
-                            type="button"
-                            onClick={demoF}
-                            style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#8b5cf6", fontSize: "0.78rem", padding: "6px 12px" }}
-                          >
-                            <IconSparkles size={13} /> Auto Demo
-                          </button>
-                        </div>
-
-                        <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-                          <div style={{ gridColumn: "span 2" }}>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Official Name & Title *</label>
-                            <input type="text" value={fForm.fullName} onChange={e => chF("fullName", e.target.value)} placeholder="e.g. Dr. Roberto M. Reyes, Ph.D." style={iStyle(!!fErr.fullName)} />
-                            {fErr.fullName && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.fullName}</span>}
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Institutional Role *</label>
-                            <select value={fForm.role} onChange={e => chF("role", e.target.value)} style={iStyle()}>
-                              {["Teacher / Faculty Instructor", "Department Head / Subject Chair", "Principal / Head of School", "Vice Principal / Assistant Principal", "Guidance Counselor", "School Registrar / Academic Admin"].map(r => (
-                                <option key={r}>{r}</option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Faculty / Employee ID *</label>
-                            <input type="text" value={fForm.facultyId} onChange={e => chF("facultyId", e.target.value)} placeholder="e.g. FAC-2026-0419" style={iStyle(!!fErr.facultyId)} />
-                            {fErr.facultyId && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.facultyId}</span>}
-                          </div>
-
-                          <div style={{ gridColumn: "span 2" }}>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>School / Campus Name *</label>
-                            <input type="text" value={fForm.institution} onChange={e => chF("institution", e.target.value)} placeholder="e.g. Metropolitan Academic Science Institute" style={iStyle(!!fErr.institution)} />
-                            {fErr.institution && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.institution}</span>}
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Department</label>
-                            <select value={fForm.department} onChange={e => chF("department", e.target.value)} style={iStyle()}>
-                              {["Science & Engineering Dept", "Mathematics Department", "English & Language Studies", "Social Studies & Humanities", "Arts & Design", "Physical Education", "Office of the Principal & Academic Affairs", "Guidance & Counseling Office"].map(d => (
-                                <option key={d}>{d}</option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Teaching Experience</label>
-                            <select value={fForm.experienceYears} onChange={e => chF("experienceYears", e.target.value)} style={iStyle()}>
-                              {["1 - 2 Years", "3 - 5 Years", "5+ Years", "10+ Years", "15+ Years"].map(y => (
-                                <option key={y}>{y}</option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-
-                        {/* Minimal Nav Buttons: Log In button on LEFT side; Next on right */}
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "24px" }}>
                           <button
                             type="button"
                             onClick={() => {
-                              setAdminAuthMode("login");
-                              setAdminLoginErr("");
+                              setLoginForm({ identifier: "LRN-2026-48910", password: "StudentPass@2026" });
                             }}
-                            style={{
-                              ...minBtnStyle,
-                              background: "var(--neu-surface)",
-                              color: "#8b5cf6",
-                              boxShadow: "var(--neu-shadow-small)"
-                            }}
+                            style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#3b82f6", fontSize: "0.78rem", padding: "6px 12px" }}
                           >
-                            Log In
-                          </button>
-                          <button
-                            type="button"
-                            onClick={nextF}
-                            style={{ ...minBtnStyle, background: accentGrad, color: "white", boxShadow: `3px 3px 8px ${accentColor}44` }}
-                          >
-                            Next: Contact & Office <IconArrow size={14} />
+                            <IconSparkles size={13} /> Demo Fill
                           </button>
                         </div>
-                      </div>
-                    )}
 
-                    {/* Step 2: Faculty Contact */}
-                    {fStep === 2 && (
-                      <div>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Office & Contact Details</h3>
-                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Milestone 2: Official faculty directory assignment</p>
-
-                        <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-                          <div style={{ gridColumn: "span 2" }}>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Institutional Email *</label>
-                            <input type="email" value={fForm.email} onChange={e => chF("email", e.target.value)} placeholder="faculty@edusphere.edu" style={iStyle(!!fErr.email)} />
-                            {fErr.email && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.email}</span>}
+                        <form onSubmit={handleStudentLogin} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                          <div>
+                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Student ID / LRN or Email *</label>
+                            <input
+                              type="text"
+                              value={loginForm.identifier}
+                              onChange={e => setLoginForm(p => ({ ...p, identifier: e.target.value }))}
+                              placeholder="e.g. LRN-2026-48910 or student@edusphere.edu"
+                              style={iStyle(!!loginErr)}
+                              required
+                            />
                           </div>
 
                           <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Direct Mobile Number *</label>
-                            <input type="tel" value={fForm.phone} onChange={e => chF("phone", e.target.value)} placeholder="+63 (918) 552-3140" style={iStyle(!!fErr.phone)} />
-                            {fErr.phone && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.phone}</span>}
-                          </div>
-
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Office Room Location</label>
-                            <input type="text" value={fForm.roomOffice} onChange={e => chF("roomOffice", e.target.value)} placeholder="e.g. Science Complex, Rm 302" style={iStyle()} />
-                          </div>
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
-                          <button type="button" onClick={prevF} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
-                            ← Back
-                          </button>
-                          <button type="button" onClick={nextF} style={{ ...minBtnStyle, background: accentGrad, color: "white", boxShadow: `3px 3px 8px ${accentColor}44` }}>
-                            Next: Security & Ethics <IconArrow size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Step 3: Faculty Security */}
-                    {fStep === 3 && (
-                      <div>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Tier-1 Clearance & Ethics Pledge</h3>
-                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Final Milestone: Gradebook admin password and educator pledge</p>
-
-                        <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Create Password *</label>
+                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Password *</label>
                             <div style={{ position: "relative" }}>
-                              <input type={showFPwd ? "text" : "password"} value={fForm.password} onChange={e => chF("password", e.target.value)} placeholder="Min. 6 chars" style={{ ...iStyle(!!fErr.password), paddingRight: "38px" }} />
-                              <button type="button" onClick={() => setShowFPwd(p => !p)} style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
-                                {showFPwd ? <IconEyeOff /> : <IconEye />}
+                              <input
+                                type={showLoginPwd ? "text" : "password"}
+                                value={loginForm.password}
+                                onChange={e => setLoginForm(p => ({ ...p, password: e.target.value }))}
+                                placeholder="Enter your student password"
+                                style={{ ...iStyle(!!loginErr), paddingRight: "38px" }}
+                                required
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowLoginPwd(p => !p)}
+                                style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
+                              >
+                                {showLoginPwd ? <IconEyeOff /> : <IconEye />}
                               </button>
                             </div>
-                            {fErr.password && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.password}</span>}
                           </div>
 
-                          <div>
-                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Confirm Password *</label>
-                            <input type={showFPwd ? "text" : "password"} value={fForm.confirmPassword} onChange={e => chF("confirmPassword", e.target.value)} placeholder="Re-enter password" style={iStyle(!!fErr.confirmPassword)} />
-                            {fErr.confirmPassword && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.confirmPassword}</span>}
-                          </div>
-                        </div>
-
-                        <div style={{ ...NEO_PRESSED, borderRadius: "12px", padding: "12px 14px" }}>
-                          <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", cursor: "pointer" }}>
-                            <input type="checkbox" checked={fForm.agreeTerms} onChange={e => chF("agreeTerms", e.target.checked)} style={{ marginTop: "3px", width: "16px", height: "16px", accentColor: "#8b5cf6", flexShrink: 0 }} />
-                            <span style={{ fontSize: "0.8rem", color: "var(--text-body)", lineHeight: "1.5" }}>
-                              I uphold the <strong>Professional Code of Ethics for Teachers</strong> and honor the{" "}
-                              <button type="button" onClick={e => { e.preventDefault(); setLegal({ open: true, tab: "privacy" }); }} style={{ background: "none", border: "none", padding: 0, color: "#8b5cf6", fontWeight: "700", textDecoration: "underline", cursor: "pointer" }}>FERPA Mandate</button> &{" "}
-                              <button type="button" onClick={e => { e.preventDefault(); setLegal({ open: true, tab: "safety" }); }} style={{ background: "none", border: "none", padding: 0, color: "#10b981", fontWeight: "700", textDecoration: "underline", cursor: "pointer" }}>Child Protection Standard</button>.
-                            </span>
-                          </label>
-                          {fErr.agreeTerms && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "4px", display: "block" }}>{fErr.agreeTerms}</span>}
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
-                          <button type="button" onClick={prevF} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
-                            ← Back
-                          </button>
-                          <button
-                            type="button"
-                            onClick={nextF}
-                            disabled={fSubmitting}
-                            style={{
-                              ...minBtnStyle,
-                              background: "linear-gradient(135deg, #8b5cf6, #6d28d9)",
-                              color: "white",
-                              boxShadow: "3px 3px 10px rgba(139,92,246,0.4)",
-                              opacity: fSubmitting ? 0.7 : 1
-                            }}
-                          >
-                            {fSubmitting ? "Verifying..." : "Convert Goal & Issue Clearance →"}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Step 4: Faculty Goal Conversion Success */}
-                    {fStep === 4 && fDone && (
-                      <div style={{ textAlign: "center", padding: "10px 0" }}>
-                        <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "linear-gradient(135deg, #8b5cf6, #6d28d9)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", color: "white", boxShadow: "0 6px 16px rgba(139,92,246,0.35)" }}>
-                          <IconCheck size={28} />
-                        </div>
-
-                        <div style={{ display: "inline-block", padding: "3px 12px", borderRadius: "20px", background: "rgba(139,92,246,0.15)", color: "#7c3aed", fontWeight: "800", fontSize: "0.72rem", marginBottom: "8px" }}>
-                          100% GOAL CONVERTED • CLEARANCE PASS ISSUED
-                        </div>
-
-                        <h3 style={{ fontSize: "1.5rem", fontWeight: "800", color: "var(--text-title)", marginBottom: "6px" }}>
-                          Welcome, {fDone.fullName}! 🧑‍🏫
-                        </h3>
-                        <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", maxWidth: "440px", margin: "0 auto 18px", lineHeight: "1.6" }}>
-                          Your Tier-1 Academic Clearance Pass is ready. You now have full gradebook and administrative privileges.
-                        </p>
-
-                        {/* Faculty Summary Details */}
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "10px", textAlign: "left", marginBottom: "20px" }}>
-                          {[
-                            { label: "Clearance ID", color: "#8b5cf6", val: fDone.credentialId, sub: fDone.role },
-                            { label: "Institution / Dept", color: "#3b82f6", val: fDone.institution, sub: fDone.department },
-                            { label: "Clearance Level", color: "#10b981", val: "Tier 1 — Master", sub: fDone.roomOffice }
-                          ].map(card => (
-                            <div key={card.label} style={{ ...NEO_PRESSED, borderRadius: "12px", padding: "12px" }}>
-                              <div style={{ fontSize: "0.65rem", fontWeight: "700", color: card.color, textTransform: "uppercase", marginBottom: "3px" }}>{card.label}</div>
-                              <div style={{ fontSize: "0.86rem", fontWeight: "800", color: "var(--text-title)" }}>{card.val}</div>
-                              <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px" }}>{card.sub}</div>
+                          {loginErr && (
+                            <div style={{ padding: "10px 14px", borderRadius: "10px", background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.25)", color: "#ef4444", fontSize: "0.8rem", fontWeight: "600" }}>
+                              {loginErr}
                             </div>
-                          ))}
-                        </div>
+                          )}
 
-                        {/* Minimal Action Buttons */}
-                        <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
-                          <button
-                            type="button"
-                            onClick={downloadF}
-                            style={{ ...minBtnStyle, background: "linear-gradient(135deg, #8b5cf6, #6d28d9)", color: "white", boxShadow: "3px 3px 8px rgba(139,92,246,0.35)" }}
-                          >
-                            <IconFileText /> Download Clearance (.txt)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => copyCredential(fDone.credentialId)}
-                            style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-title)" }}
-                          >
-                            <IconCopy /> {copiedPass ? "Copied!" : "Copy Clearance ID"}
-                          </button>
-                          <a
-                            href="/faculty/grades"
-                            style={{ ...minBtnStyle, textDecoration: "none", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#10b981" }}
-                          >
-                            <IconSparkles size={16} /> Send Grades
-                          </a>
-                          <button
-                            type="button"
-                            onClick={handleFacultySignOut}
-                            style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}
-                          >
-                            <IconRotate /> Reset
-                          </button>
-                        </div>
+                          {/* Action buttons: Register button located at the SAME PLACE (bottom left) as the Log In button! */}
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "18px" }}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setStudentAuthMode("register");
+                                setLoginErr("");
+                              }}
+                              style={{
+                                ...minBtnStyle,
+                                background: "var(--neu-surface)",
+                                color: "#3b82f6",
+                                boxShadow: "var(--neu-shadow-small)"
+                              }}
+                            >
+                              Register
+                            </button>
+                            <button
+                              type="submit"
+                              style={{
+                                ...minBtnStyle,
+                                background: accentGrad,
+                                color: "white",
+                                boxShadow: `3px 3px 8px ${accentColor}44`
+                              }}
+                            >
+                              Sign In to Portal <IconArrow size={14} />
+                            </button>
+                          </div>
+                        </form>
                       </div>
+                    ) : (
+                      <>
+                        {/* Step 1: Identification */}
+                        {sStep === 1 && (
+                          <div>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "8px" }}>
+                              <div>
+                                <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: 0 }}>Student Identification</h3>
+                                <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "2px 0 0" }}>Milestone 1: Verify your LRN and official grade level</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={demoS}
+                                style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#3b82f6", fontSize: "0.78rem", padding: "6px 12px" }}
+                              >
+                                <IconSparkles size={13} /> Auto Demo
+                              </button>
+                            </div>
+
+                            <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+                              <div style={{ gridColumn: "span 2" }}>
+                                <PhotoUpload
+                                  photo={sForm.photo || ""}
+                                  onPhotoChange={(newPhoto) => chS("photo", newPhoto)}
+                                  studentName={sForm.fullName}
+                                />
+                              </div>
+
+                              <div style={{ gridColumn: "span 2" }}>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Full Official Name *</label>
+                                <input type="text" value={sForm.fullName} onChange={e => chS("fullName", e.target.value)} placeholder="e.g. Janelle Marie Gomez" style={iStyle(!!sErr.fullName)} />
+                                {sErr.fullName && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.fullName}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Student ID / LRN *</label>
+                                <input type="text" value={sForm.studentId} onChange={e => chS("studentId", e.target.value)} placeholder="e.g. LRN-2026-48910" style={iStyle(!!sErr.studentId)} />
+                                {sErr.studentId && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.studentId}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Student Email *</label>
+                                <input type="email" value={sForm.email} onChange={e => chS("email", e.target.value)} placeholder="student@edusphere.edu" style={iStyle(!!sErr.email)} />
+                                {sErr.email && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.email}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Grade Level</label>
+                                <select value={sForm.gradeLevel} onChange={e => chS("gradeLevel", e.target.value)} style={iStyle()}>
+                                  {["Grade 7 - Junior High", "Grade 8 - Junior High", "Grade 9 - Junior High", "Grade 10 - Junior High", "Grade 11 - Senior High", "Grade 12 - Senior High", "Undergraduate - 1st Year", "Undergraduate - 2nd Year", "Undergraduate - 3rd Year", "Undergraduate - 4th Year"].map(g => (
+                                    <option key={g}>{g}</option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Academic Strand / Track</label>
+                                <select value={sForm.strand} onChange={e => chS("strand", e.target.value)} style={iStyle()}>
+                                  {["STEM (Science, Tech, Eng & Math)", "ABM (Accountancy & Business)", "HUMSS (Humanities & Social Sci)", "TVL / ICT & Computer Science", "GAS (General Academic Strand)", "Arts & Design Track"].map(s => (
+                                    <option key={s}>{s}</option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div style={{ gridColumn: "span 2" }}>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Section / Advisory Room</label>
+                                <input type="text" value={sForm.section} onChange={e => chS("section", e.target.value)} placeholder="e.g. Archimedes / St. Jude / Section 1" style={iStyle()} />
+                              </div>
+                            </div>
+
+                            {/* Minimal Nav Buttons: Log In button on LEFT side below Section; Next on right */}
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginTop: "24px" }}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setStudentAuthMode("login");
+                                  setLoginErr("");
+                                }}
+                                style={{
+                                  ...minBtnStyle,
+                                  background: "var(--neu-surface)",
+                                  color: "#3b82f6",
+                                  boxShadow: "var(--neu-shadow-small)",
+                                  whiteSpace: "nowrap"
+                                }}
+                              >
+                                Log In
+                              </button>
+                              <button
+                                type="button"
+                                onClick={nextS}
+                                style={{
+                                  ...minBtnStyle,
+                                  background: accentGrad,
+                                  color: "white",
+                                  boxShadow: `3px 3px 8px ${accentColor}44`,
+                                  whiteSpace: "nowrap"
+                                }}
+                              >
+                                Next: Guardian Contact <IconArrow size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 2: Guardian */}
+                        {sStep === 2 && (
+                          <div>
+                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Parent & Guardian Contact</h3>
+                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Milestone 2: Campus safety & emergency gate notification</p>
+
+                            <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+                              <div style={{ gridColumn: "span 2" }}>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Parent / Guardian Full Name *</label>
+                                <input type="text" value={sForm.guardianName} onChange={e => chS("guardianName", e.target.value)} placeholder="e.g. Maria Corazon Gomez (Mother)" style={iStyle(!!sErr.guardianName)} />
+                                {sErr.guardianName && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.guardianName}</span>}
+                              </div>
+
+                              <div style={{ gridColumn: "span 2" }}>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Emergency Mobile Number *</label>
+                                <input type="tel" value={sForm.guardianPhone} onChange={e => chS("guardianPhone", e.target.value)} placeholder="e.g. +63 (917) 845-2901" style={iStyle(!!sErr.guardianPhone)} />
+                                {sErr.guardianPhone && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.guardianPhone}</span>}
+                              </div>
+                            </div>
+
+                            <div style={{ marginTop: "14px", padding: "12px", borderRadius: "12px", background: "rgba(59,130,246,0.06)", border: "1px solid rgba(59,130,246,0.15)" }}>
+                              <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: 0, lineHeight: "1.5" }}>
+                                🛡️ <strong>Safety Guarantee:</strong> Emergency contacts are FERPA-encrypted and notified only on campus entrance or medical triage.
+                              </p>
+                            </div>
+
+                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
+                              <button type="button" onClick={prevS} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
+                                ← Back
+                              </button>
+                              <button type="button" onClick={nextS} style={{ ...minBtnStyle, background: accentGrad, color: "white", boxShadow: `3px 3px 8px ${accentColor}44` }}>
+                                Next: Clubs & Interests <IconArrow size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 3: Clubs */}
+                        {sStep === 3 && (
+                          <div>
+                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Co-Curricular Clubs & Guilds</h3>
+                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Milestone 3: Select student activities to be printed on your digital pass</p>
+
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                              {["Robotics & AI Club", "Debate & Speech Society", "Campus Journalism", "Mathematics Olympiad", "Performing Arts", "Varsity Athletics", "Environmental Club", "Peer Counseling"].map(item => {
+                                const sel = sForm.interests.includes(item);
+                                return (
+                                  <button
+                                    key={item}
+                                    type="button"
+                                    onClick={() => toggleInterest(item)}
+                                    style={{
+                                      ...minBtnStyle,
+                                      padding: "7px 14px",
+                                      fontSize: "0.78rem",
+                                      background: sel ? accentGrad : "var(--neu-surface)",
+                                      color: sel ? "white" : "var(--text-muted)",
+                                      boxShadow: sel ? "inset 2px 2px 4px rgba(0,0,0,0.2)" : "var(--neu-shadow-small)"
+                                    }}
+                                  >
+                                    {sel ? "✓ " : "+ "}{item}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
+                              <button type="button" onClick={prevS} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
+                                ← Back
+                              </button>
+                              <button type="button" onClick={nextS} style={{ ...minBtnStyle, background: accentGrad, color: "white", boxShadow: `3px 3px 8px ${accentColor}44` }}>
+                                Next: Security & Finish <IconArrow size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 4: Security */}
+                        {sStep === 4 && (
+                          <div>
+                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Portal Security & Policy</h3>
+                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Final Milestone: Create your access password and confirm safety terms</p>
+
+                            <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Create Password *</label>
+                                <div style={{ position: "relative" }}>
+                                  <input type={showSPwd ? "text" : "password"} value={sForm.password} onChange={e => chS("password", e.target.value)} placeholder="Min. 6 chars" style={{ ...iStyle(!!sErr.password), paddingRight: "38px" }} />
+                                  <button type="button" onClick={() => setShowSPwd(p => !p)} style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
+                                    {showSPwd ? <IconEyeOff /> : <IconEye />}
+                                  </button>
+                                </div>
+                                {sErr.password && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.password}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Confirm Password *</label>
+                                <input type={showSPwd ? "text" : "password"} value={sForm.confirmPassword} onChange={e => chS("confirmPassword", e.target.value)} placeholder="Re-enter password" style={iStyle(!!sErr.confirmPassword)} />
+                                {sErr.confirmPassword && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{sErr.confirmPassword}</span>}
+                              </div>
+                            </div>
+
+                            <div style={{ ...NEO_PRESSED, borderRadius: "12px", padding: "12px 14px" }}>
+                              <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", cursor: "pointer" }}>
+                                <input type="checkbox" checked={sForm.agreeTerms} onChange={e => chS("agreeTerms", e.target.checked)} style={{ marginTop: "3px", width: "16px", height: "16px", accentColor: "#3b82f6", flexShrink: 0 }} />
+                                <span style={{ fontSize: "0.8rem", color: "var(--text-body)", lineHeight: "1.5" }}>
+                                  I accept the <strong>Student Code of Honor</strong> and the{" "}
+                                  <button type="button" onClick={e => { e.preventDefault(); setLegal({ open: true, tab: "privacy" }); }} style={{ background: "none", border: "none", padding: 0, color: "#3b82f6", fontWeight: "700", textDecoration: "underline", cursor: "pointer" }}>FERPA Data Shield</button> &{" "}
+                                  <button type="button" onClick={e => { e.preventDefault(); setLegal({ open: true, tab: "safety" }); }} style={{ background: "none", border: "none", padding: 0, color: "#10b981", fontWeight: "700", textDecoration: "underline", cursor: "pointer" }}>Anti-Bullying Charter</button>.
+                                </span>
+                              </label>
+                              {sErr.agreeTerms && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "4px", display: "block" }}>{sErr.agreeTerms}</span>}
+                            </div>
+
+                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
+                              <button type="button" onClick={prevS} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
+                                ← Back
+                              </button>
+                              <button
+                                type="button"
+                                onClick={nextS}
+                                disabled={sSubmitting}
+                                style={{
+                                  ...minBtnStyle,
+                                  background: "linear-gradient(135deg, #10b981, #059669)",
+                                  color: "white",
+                                  boxShadow: "3px 3px 10px rgba(16,185,129,0.4)",
+                                  opacity: sSubmitting ? 0.7 : 1
+                                }}
+                              >
+                                {sSubmitting ? "Generating Pass..." : "Convert Goal & Issue Pass →"}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 5: Goal Conversion Success */}
+                        {sStep === 5 && sDone && (
+                          <div style={{ textAlign: "center", padding: "10px 0" }}>
+                            <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "linear-gradient(135deg, #10b981, #059669)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", color: "white", boxShadow: "0 6px 16px rgba(16,185,129,0.35)" }}>
+                              <IconCheck size={28} />
+                            </div>
+
+                            <div style={{ display: "inline-block", padding: "3px 12px", borderRadius: "20px", background: "rgba(16,185,129,0.15)", color: "#059669", fontWeight: "800", fontSize: "0.72rem", marginBottom: "8px" }}>
+                              100% GOAL CONVERTED • PASS VERIFIED
+                            </div>
+
+                            <h3 style={{ fontSize: "1.5rem", fontWeight: "800", color: "var(--text-title)", marginBottom: "6px" }}>
+                              Welcome, {sDone.fullName}! 🎓
+                            </h3>
+                            <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", maxWidth: "440px", margin: "0 auto 18px", lineHeight: "1.6" }}>
+                              Your digital admission pass is verified. Show this ID to your adviser or gate terminal.
+                            </p>
+
+                            {/* Official Physical / Digital Student ID Card */}
+                            <div
+                              style={{
+                                background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+                                borderRadius: "22px",
+                                padding: "22px 20px",
+                                color: "white",
+                                marginBottom: "20px",
+                                boxShadow: "0 16px 36px rgba(15,23,42,0.35), 0 0 0 1px rgba(255,255,255,0.1)",
+                                position: "relative",
+                                overflow: "hidden",
+                                textAlign: "left"
+                              }}
+                            >
+                              {/* Card Header */}
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255,255,255,0.12)", paddingBottom: "12px", marginBottom: "16px" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                  <div style={{ width: "32px", height: "32px", borderRadius: "10px", background: "linear-gradient(135deg, #3b82f6, #1d4ed8)", display: "flex", alignItems: "center", justifyContent: "center", color: "white" }}>
+                                    <IconGraduationCap size={18} />
+                                  </div>
+                                  <div>
+                                    <div style={{ fontWeight: "900", fontSize: "0.85rem", letterSpacing: "1px", textTransform: "uppercase" }}>EDUSPHERE ACADEMY</div>
+                                    <div style={{ fontSize: "0.62rem", color: "#94a3b8", letterSpacing: "0.5px" }}>OFFICIAL STUDENT CREDENTIAL PASS</div>
+                                  </div>
+                                </div>
+                                <span style={{ fontSize: "0.66rem", fontWeight: "800", background: "rgba(16,185,129,0.2)", color: "#34d399", padding: "3px 8px", borderRadius: "8px", border: "1px solid rgba(16,185,129,0.4)" }}>
+                                  ● ACTIVE VERIFIED
+                                </span>
+                              </div>
+
+                              {/* Card Body with Photo + Details + Real Scannable QR Code */}
+                              <div style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
+                                {/* Student Portrait */}
+                                <div
+                                  style={{
+                                    width: "90px",
+                                    height: "105px",
+                                    borderRadius: "14px",
+                                    background: sDone.photo ? "transparent" : "linear-gradient(135deg, #3b82f6, #1e40af)",
+                                    border: "2px solid rgba(255,255,255,0.3)",
+                                    boxShadow: "0 6px 14px rgba(0,0,0,0.3)",
+                                    overflow: "hidden",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    flexShrink: 0
+                                  }}
+                                >
+                                  {sDone.photo ? (
+                                    <img
+                                      src={sDone.photo}
+                                      alt={sDone.fullName}
+                                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                                    />
+                                  ) : (
+                                    <div style={{ textAlign: "center" }}>
+                                      <div style={{ fontSize: "1.6rem", fontWeight: "900", color: "white" }}>
+                                        {sDone.fullName ? sDone.fullName.split(" ").filter(Boolean).slice(0, 2).map((n: string) => n[0].toUpperCase()).join("") : "ST"}
+                                      </div>
+                                      <div style={{ fontSize: "0.58rem", color: "#93c5fd", fontWeight: "700", marginTop: "2px" }}>PORTRAIT</div>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Student Metadata */}
+                                <div style={{ flex: 1, minWidth: "180px" }}>
+                                  <div style={{ fontSize: "1.15rem", fontWeight: "900", color: "white", letterSpacing: "-0.3px", marginBottom: "3px" }}>
+                                    {sDone.fullName}
+                                  </div>
+                                  <div style={{ fontSize: "0.76rem", color: "#60a5fa", fontWeight: "800", marginBottom: "6px" }}>
+                                    LRN: {sDone.studentId}
+                                  </div>
+                                  <div style={{ fontSize: "0.72rem", color: "#cbd5e1", lineHeight: "1.4" }}>
+                                    <div><strong>Level:</strong> {sDone.gradeLevel}</div>
+                                    <div><strong>Strand:</strong> {sDone.strand}</div>
+                                    <div><strong>Section:</strong> {sDone.section}</div>
+                                  </div>
+                                </div>
+
+                                {/* Real Scannable QR Code */}
+                                <div style={{ flexShrink: 0, textAlign: "center" }}>
+                                  {(() => {
+                                    const verifyPath = `/verify?passId=${encodeURIComponent(sDone.passId)}&lrn=${encodeURIComponent(sDone.studentId)}&name=${encodeURIComponent(sDone.fullName)}&grade=${encodeURIComponent(sDone.gradeLevel || "")}&strand=${encodeURIComponent(sDone.strand || "")}&section=${encodeURIComponent(sDone.section || "")}&issuedAt=${encodeURIComponent(sDone.issuedAt || "AY 2026-2027")}`;
+                                    const qrUrl = qrOrigin ? `${qrOrigin}${verifyPath}` : verifyPath;
+                                    return (
+                                      <a
+                                        href={verifyPath}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{ display: "inline-block", textDecoration: "none" }}
+                                        title="Scan with camera or click to verify student admission status"
+                                      >
+                                        <ScannableQRCode
+                                          value={qrUrl}
+                                          size={96}
+                                          fgColor="#0f172a"
+                                          bgColor="#ffffff"
+                                          title="Scan with camera or click to verify student admission status"
+                                        />
+                                      </a>
+                                    );
+                                  })()}
+                                </div>
+                              </div>
+
+                              {/* Card Footer */}
+                              <div style={{ marginTop: "14px", paddingTop: "10px", borderTop: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.64rem", color: "#94a3b8" }}>
+                                <span>PASS NO: <strong>{sDone.passId}</strong></span>
+                                <span>ISSUED: {sDone.issuedAt || "AY 2026-2027"}</span>
+                              </div>
+                            </div>
+
+                            {/* Pass Summary Details */}
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "10px", textAlign: "left", marginBottom: "20px" }}>
+                              {[
+                                { label: "Pass Number", color: "#3b82f6", val: sDone.passId, sub: `LRN: ${sDone.studentId}` },
+                                { label: "Class Placement", color: "#10b981", val: sDone.gradeLevel, sub: sDone.section },
+                                { label: "Safety Roster", color: "#8b5cf6", val: sDone.guardianName, sub: sDone.guardianPhone }
+                              ].map(card => (
+                                <div key={card.label} style={{ ...NEO_PRESSED, borderRadius: "12px", padding: "12px" }}>
+                                  <div style={{ fontSize: "0.65rem", fontWeight: "700", color: card.color, textTransform: "uppercase", marginBottom: "3px" }}>{card.label}</div>
+                                  <div style={{ fontSize: "0.86rem", fontWeight: "800", color: "var(--text-title)" }}>{card.val}</div>
+                                  <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px" }}>{card.sub}</div>
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* Official Academic Performance & Attendance Section (Accurate to Teacher Records) */}
+                            <div style={{
+                              background: "var(--neu-surface)",
+                              borderRadius: "18px",
+                              boxShadow: "var(--neu-shadow-pressed)",
+                              padding: "18px",
+                              textAlign: "left",
+                              marginBottom: "20px"
+                            }}>
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "8px" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                  <div style={{ width: "32px", height: "32px", borderRadius: "10px", background: "linear-gradient(135deg, #3b82f6, #1d4ed8)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", flexShrink: 0 }}>
+                                    <IconBookOpen size={16} />
+                                  </div>
+                                  <div>
+                                    <div style={{ fontSize: "0.88rem", fontWeight: "800", color: "var(--text-title)" }}>Official Academic & Attendance Telemetry</div>
+                                    <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>Live synchronized with Faculty Gradebook</div>
+                                  </div>
+                                </div>
+                                <div style={{ display: "flex", alignItems: "center", gap: "5px", background: "rgba(16,185,129,0.12)", color: "#059669", padding: "3px 10px", borderRadius: "12px", fontSize: "0.72rem", fontWeight: "700" }}>
+                                  <IconCheck size={13} /> Verified by Faculty
+                                </div>
+                              </div>
+
+                              {/* Attendance Status Bar */}
+                              <div style={{ background: "var(--neu-surface)", borderRadius: "12px", boxShadow: "var(--neu-shadow-small)", padding: "12px", marginBottom: "14px" }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                                  <span style={{ fontSize: "0.75rem", fontWeight: "700", color: "var(--text-body)" }}>Verified Student Attendance Rate</span>
+                                  <span style={{ fontSize: "0.95rem", fontWeight: "800", color: "#0284c7" }}>
+                                    {studentAttendance || "98.4%"}
+                                  </span>
+                                </div>
+                                <div style={{ height: "6px", borderRadius: "4px", background: "var(--neu-track)", overflow: "hidden" }}>
+                                  <div style={{ height: "100%", width: (studentAttendance || "98.4%").includes("%") ? (studentAttendance || "98.4%") : `${studentAttendance || "98.4"}%`, background: "linear-gradient(90deg, #3b82f6, #10b981)", borderRadius: "4px" }} />
+                                </div>
+                              </div>
+
+                              {/* Subject Breakdown */}
+                              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                                {[
+                                  { course: "Advanced Mathematics", defaultGrade: "95", defaultAtt: "98.4%", teacher: "Prof. Maria Elena Santos" },
+                                  { course: "Physics 101", defaultGrade: "92", defaultAtt: "97.5%", teacher: "Dr. Albert Ramos" },
+                                  { course: "Computer Science II", defaultGrade: "96", defaultAtt: "99.0%", teacher: "Engr. David Tan" }
+                                ].map(item => {
+                                  const r1 = gradesRoster[`${sDone.studentId}_${item.course}`];
+                                  const r2 = gradesRoster[`LRN-2026-48910_${item.course}`];
+                                  const r3 = gradesRoster[`LRN-001_${item.course}`];
+                                  const record = r1 || r2 || r3;
+
+                                  const gradeVal = record?.grade || item.defaultGrade;
+                                  const attVal = record?.attendance || item.defaultAtt;
+                                  const teacherVal = record?.teacher || item.teacher;
+
+                                  return (
+                                    <div
+                                      key={item.course}
+                                      style={{
+                                        display: "grid",
+                                        gridTemplateColumns: "1.6fr 1fr 1fr 1fr",
+                                        gap: "8px",
+                                        alignItems: "center",
+                                        background: "var(--neu-surface)",
+                                        padding: "8px 12px",
+                                        borderRadius: "10px",
+                                        boxShadow: "var(--neu-shadow-small)"
+                                      }}
+                                    >
+                                      <div>
+                                        <div style={{ fontSize: "0.78rem", fontWeight: "700", color: "var(--text-title)" }}>{item.course}</div>
+                                        <div style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>{teacherVal}</div>
+                                      </div>
+                                      <div style={{ textAlign: "center" }}>
+                                        <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: "600" }}>Attendance</div>
+                                        <div style={{ fontSize: "0.82rem", fontWeight: "800", color: "#0284c7" }}>{attVal}</div>
+                                      </div>
+                                      <div style={{ textAlign: "center" }}>
+                                        <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: "600" }}>Final Grade</div>
+                                        <div style={{ fontSize: "0.88rem", fontWeight: "800", color: "#10b981" }}>{gradeVal}</div>
+                                      </div>
+                                      <div style={{ textAlign: "right" }}>
+                                        <span style={{ fontSize: "0.65rem", padding: "2px 6px", borderRadius: "6px", background: "rgba(16,185,129,0.15)", color: "#059669", fontWeight: "700" }}>
+                                          Verified
+                                        </span>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            {/* Minimal Action Buttons */}
+                            <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
+                              <button
+                                type="button"
+                                onClick={() => window.print()}
+                                style={{ ...minBtnStyle, background: "linear-gradient(135deg, #3b82f6, #2563eb)", color: "white", boxShadow: "3px 3px 8px rgba(37,99,235,0.35)" }}
+                              >
+                                🖨️ Print / Save ID Badge
+                              </button>
+                              <button
+                                type="button"
+                                onClick={downloadS}
+                                style={{ ...minBtnStyle, background: "linear-gradient(135deg, #10b981, #059669)", color: "white", boxShadow: "3px 3px 8px rgba(16,185,129,0.35)" }}
+                              >
+                                <IconFileText /> Download Pass (.txt)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => copyCredential(sDone.passId)}
+                                style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-title)" }}
+                              >
+                                <IconCopy /> {copiedPass ? "Copied!" : "Copy Pass ID"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleSignOut}
+                                style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}
+                              >
+                                <IconRotate /> Reset
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </>
                     )}
                   </>
                 )}
-              </>
-            )}
+
+                {/* ===== FACULTY WIZARD PAGES OR LOGIN BOX ===== */}
+                {!isStudent && (
+                  <>
+                    {adminAuthMode === "login" ? (
+                      /* LOG IN BOX FOR REGISTERED FACULTY / ADMIN */
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "8px" }}>
+                          <div>
+                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: 0 }}>Registered Admin / Faculty Login</h3>
+                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "2px 0 0" }}>Sign in with your Faculty ID or Email to retrieve your clearance</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAdminLoginForm({ identifier: "FAC-ADM-2026-004", password: "PrincipalMaster@2026" });
+                            }}
+                            style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#8b5cf6", fontSize: "0.78rem", padding: "6px 12px" }}
+                          >
+                            <IconSparkles size={13} /> Demo Fill
+                          </button>
+                        </div>
+
+                        <form onSubmit={handleAdminLogin} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                          <div>
+                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Faculty / Employee ID or Email *</label>
+                            <input
+                              type="text"
+                              value={adminLoginForm.identifier}
+                              onChange={e => setAdminLoginForm(p => ({ ...p, identifier: e.target.value }))}
+                              placeholder="e.g. FAC-ADM-2026-004 or faculty@edusphere.edu"
+                              style={iStyle(!!adminLoginErr)}
+                              required
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Password *</label>
+                            <div style={{ position: "relative" }}>
+                              <input
+                                type={showAdminLoginPwd ? "text" : "password"}
+                                value={adminLoginForm.password}
+                                onChange={e => setAdminLoginForm(p => ({ ...p, password: e.target.value }))}
+                                placeholder="Enter your administrative password"
+                                style={{ ...iStyle(!!adminLoginErr), paddingRight: "38px" }}
+                                required
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowAdminLoginPwd(p => !p)}
+                                style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}
+                              >
+                                {showAdminLoginPwd ? <IconEyeOff /> : <IconEye />}
+                              </button>
+                            </div>
+                          </div>
+
+                          {adminLoginErr && (
+                            <div style={{ padding: "10px 14px", borderRadius: "10px", background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.25)", color: "#ef4444", fontSize: "0.8rem", fontWeight: "600" }}>
+                              {adminLoginErr}
+                            </div>
+                          )}
+
+                          {/* Action buttons: Register button located at bottom left; Sign In on right */}
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "18px" }}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAdminAuthMode("register");
+                                setAdminLoginErr("");
+                              }}
+                              style={{
+                                ...minBtnStyle,
+                                background: "var(--neu-surface)",
+                                color: "#8b5cf6",
+                                boxShadow: "var(--neu-shadow-small)"
+                              }}
+                            >
+                              Register
+                            </button>
+                            <button
+                              type="submit"
+                              style={{
+                                ...minBtnStyle,
+                                background: accentGrad,
+                                color: "white",
+                                boxShadow: `3px 3px 8px ${accentColor}44`
+                              }}
+                            >
+                              Sign In to Portal <IconArrow size={14} />
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    ) : (
+                      <>
+                        {/* Step 1: Faculty Profile */}
+                        {fStep === 1 && (
+                          <div>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px", flexWrap: "wrap", gap: "8px" }}>
+                              <div>
+                                <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: 0 }}>Faculty Profile</h3>
+                                <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "2px 0 0" }}>Milestone 1: Verify your educator credentials and school post</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={demoF}
+                                style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#8b5cf6", fontSize: "0.78rem", padding: "6px 12px" }}
+                              >
+                                <IconSparkles size={13} /> Auto Demo
+                              </button>
+                            </div>
+
+                            <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+                              <div style={{ gridColumn: "span 2" }}>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Official Name & Title *</label>
+                                <input type="text" value={fForm.fullName} onChange={e => chF("fullName", e.target.value)} placeholder="e.g. Dr. Roberto M. Reyes, Ph.D." style={iStyle(!!fErr.fullName)} />
+                                {fErr.fullName && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.fullName}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Institutional Role *</label>
+                                <select value={fForm.role} onChange={e => chF("role", e.target.value)} style={iStyle()}>
+                                  {["Teacher / Faculty Instructor", "Department Head / Subject Chair", "Principal / Head of School", "Vice Principal / Assistant Principal", "Guidance Counselor", "School Registrar / Academic Admin"].map(r => (
+                                    <option key={r}>{r}</option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Faculty / Employee ID *</label>
+                                <input type="text" value={fForm.facultyId} onChange={e => chF("facultyId", e.target.value)} placeholder="e.g. FAC-2026-0419" style={iStyle(!!fErr.facultyId)} />
+                                {fErr.facultyId && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.facultyId}</span>}
+                              </div>
+
+                              <div style={{ gridColumn: "span 2" }}>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>School / Campus Name *</label>
+                                <input type="text" value={fForm.institution} onChange={e => chF("institution", e.target.value)} placeholder="e.g. Metropolitan Academic Science Institute" style={iStyle(!!fErr.institution)} />
+                                {fErr.institution && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.institution}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Department</label>
+                                <select value={fForm.department} onChange={e => chF("department", e.target.value)} style={iStyle()}>
+                                  {["Science & Engineering Dept", "Mathematics Department", "English & Language Studies", "Social Studies & Humanities", "Arts & Design", "Physical Education", "Office of the Principal & Academic Affairs", "Guidance & Counseling Office"].map(d => (
+                                    <option key={d}>{d}</option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Teaching Experience</label>
+                                <select value={fForm.experienceYears} onChange={e => chF("experienceYears", e.target.value)} style={iStyle()}>
+                                  {["1 - 2 Years", "3 - 5 Years", "5+ Years", "10+ Years", "15+ Years"].map(y => (
+                                    <option key={y}>{y}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+
+                            {/* Minimal Nav Buttons: Log In button on LEFT side; Next on right */}
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "24px" }}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setAdminAuthMode("login");
+                                  setAdminLoginErr("");
+                                }}
+                                style={{
+                                  ...minBtnStyle,
+                                  background: "var(--neu-surface)",
+                                  color: "#8b5cf6",
+                                  boxShadow: "var(--neu-shadow-small)"
+                                }}
+                              >
+                                Log In
+                              </button>
+                              <button
+                                type="button"
+                                onClick={nextF}
+                                style={{ ...minBtnStyle, background: accentGrad, color: "white", boxShadow: `3px 3px 8px ${accentColor}44` }}
+                              >
+                                Next: Contact & Office <IconArrow size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 2: Faculty Contact */}
+                        {fStep === 2 && (
+                          <div>
+                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Office & Contact Details</h3>
+                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Milestone 2: Official faculty directory assignment</p>
+
+                            <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+                              <div style={{ gridColumn: "span 2" }}>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Institutional Email *</label>
+                                <input type="email" value={fForm.email} onChange={e => chF("email", e.target.value)} placeholder="faculty@edusphere.edu" style={iStyle(!!fErr.email)} />
+                                {fErr.email && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.email}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Direct Mobile Number *</label>
+                                <input type="tel" value={fForm.phone} onChange={e => chF("phone", e.target.value)} placeholder="+63 (918) 552-3140" style={iStyle(!!fErr.phone)} />
+                                {fErr.phone && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.phone}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Office Room Location</label>
+                                <input type="text" value={fForm.roomOffice} onChange={e => chF("roomOffice", e.target.value)} placeholder="e.g. Science Complex, Rm 302" style={iStyle()} />
+                              </div>
+                            </div>
+
+                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
+                              <button type="button" onClick={prevF} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
+                                ← Back
+                              </button>
+                              <button type="button" onClick={nextF} style={{ ...minBtnStyle, background: accentGrad, color: "white", boxShadow: `3px 3px 8px ${accentColor}44` }}>
+                                Next: Security & Ethics <IconArrow size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 3: Faculty Security */}
+                        {fStep === 3 && (
+                          <div>
+                            <h3 style={{ fontSize: "1.2rem", fontWeight: "800", color: "var(--text-title)", margin: "0 0 4px" }}>Tier-1 Clearance & Ethics Pledge</h3>
+                            <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 16px" }}>Final Milestone: Gradebook admin password and educator pledge</p>
+
+                            <div className="form-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Create Password *</label>
+                                <div style={{ position: "relative" }}>
+                                  <input type={showFPwd ? "text" : "password"} value={fForm.password} onChange={e => chF("password", e.target.value)} placeholder="Min. 6 chars" style={{ ...iStyle(!!fErr.password), paddingRight: "38px" }} />
+                                  <button type="button" onClick={() => setShowFPwd(p => !p)} style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
+                                    {showFPwd ? <IconEyeOff /> : <IconEye />}
+                                  </button>
+                                </div>
+                                {fErr.password && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.password}</span>}
+                              </div>
+
+                              <div>
+                                <label style={{ display: "block", fontSize: "0.8rem", fontWeight: "700", color: "var(--text-title)", marginBottom: "5px" }}>Confirm Password *</label>
+                                <input type={showFPwd ? "text" : "password"} value={fForm.confirmPassword} onChange={e => chF("confirmPassword", e.target.value)} placeholder="Re-enter password" style={iStyle(!!fErr.confirmPassword)} />
+                                {fErr.confirmPassword && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "3px", display: "block" }}>{fErr.confirmPassword}</span>}
+                              </div>
+                            </div>
+
+                            <div style={{ ...NEO_PRESSED, borderRadius: "12px", padding: "12px 14px" }}>
+                              <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", cursor: "pointer" }}>
+                                <input type="checkbox" checked={fForm.agreeTerms} onChange={e => chF("agreeTerms", e.target.checked)} style={{ marginTop: "3px", width: "16px", height: "16px", accentColor: "#8b5cf6", flexShrink: 0 }} />
+                                <span style={{ fontSize: "0.8rem", color: "var(--text-body)", lineHeight: "1.5" }}>
+                                  I uphold the <strong>Professional Code of Ethics for Teachers</strong> and honor the{" "}
+                                  <button type="button" onClick={e => { e.preventDefault(); setLegal({ open: true, tab: "privacy" }); }} style={{ background: "none", border: "none", padding: 0, color: "#8b5cf6", fontWeight: "700", textDecoration: "underline", cursor: "pointer" }}>FERPA Mandate</button> &{" "}
+                                  <button type="button" onClick={e => { e.preventDefault(); setLegal({ open: true, tab: "safety" }); }} style={{ background: "none", border: "none", padding: 0, color: "#10b981", fontWeight: "700", textDecoration: "underline", cursor: "pointer" }}>Child Protection Standard</button>.
+                                </span>
+                              </label>
+                              {fErr.agreeTerms && <span style={{ fontSize: "0.74rem", color: "#ef4444", marginTop: "4px", display: "block" }}>{fErr.agreeTerms}</span>}
+                            </div>
+
+                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
+                              <button type="button" onClick={prevF} style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}>
+                                ← Back
+                              </button>
+                              <button
+                                type="button"
+                                onClick={nextF}
+                                disabled={fSubmitting}
+                                style={{
+                                  ...minBtnStyle,
+                                  background: "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+                                  color: "white",
+                                  boxShadow: "3px 3px 10px rgba(139,92,246,0.4)",
+                                  opacity: fSubmitting ? 0.7 : 1
+                                }}
+                              >
+                                {fSubmitting ? "Verifying..." : "Convert Goal & Issue Clearance →"}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 4: Faculty Goal Conversion Success */}
+                        {fStep === 4 && fDone && (
+                          <div style={{ textAlign: "center", padding: "10px 0" }}>
+                            <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "linear-gradient(135deg, #8b5cf6, #6d28d9)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", color: "white", boxShadow: "0 6px 16px rgba(139,92,246,0.35)" }}>
+                              <IconCheck size={28} />
+                            </div>
+
+                            <div style={{ display: "inline-block", padding: "3px 12px", borderRadius: "20px", background: "rgba(139,92,246,0.15)", color: "#7c3aed", fontWeight: "800", fontSize: "0.72rem", marginBottom: "8px" }}>
+                              100% GOAL CONVERTED • CLEARANCE PASS ISSUED
+                            </div>
+
+                            <h3 style={{ fontSize: "1.5rem", fontWeight: "800", color: "var(--text-title)", marginBottom: "6px" }}>
+                              Welcome, {fDone.fullName}! 🧑‍🏫
+                            </h3>
+                            <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", maxWidth: "440px", margin: "0 auto 18px", lineHeight: "1.6" }}>
+                              Your Tier-1 Academic Clearance Pass is ready. You now have full gradebook and administrative privileges.
+                            </p>
+
+                            {/* Faculty Summary Details */}
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "10px", textAlign: "left", marginBottom: "20px" }}>
+                              {[
+                                { label: "Clearance ID", color: "#8b5cf6", val: fDone.credentialId, sub: fDone.role },
+                                { label: "Institution / Dept", color: "#3b82f6", val: fDone.institution, sub: fDone.department },
+                                { label: "Clearance Level", color: "#10b981", val: "Tier 1 — Master", sub: fDone.roomOffice }
+                              ].map(card => (
+                                <div key={card.label} style={{ ...NEO_PRESSED, borderRadius: "12px", padding: "12px" }}>
+                                  <div style={{ fontSize: "0.65rem", fontWeight: "700", color: card.color, textTransform: "uppercase", marginBottom: "3px" }}>{card.label}</div>
+                                  <div style={{ fontSize: "0.86rem", fontWeight: "800", color: "var(--text-title)" }}>{card.val}</div>
+                                  <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px" }}>{card.sub}</div>
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* Minimal Action Buttons */}
+                            <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
+                              <button
+                                type="button"
+                                onClick={downloadF}
+                                style={{ ...minBtnStyle, background: "linear-gradient(135deg, #8b5cf6, #6d28d9)", color: "white", boxShadow: "3px 3px 8px rgba(139,92,246,0.35)" }}
+                              >
+                                <IconFileText /> Download Clearance (.txt)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => copyCredential(fDone.credentialId)}
+                                style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-title)" }}
+                              >
+                                <IconCopy /> {copiedPass ? "Copied!" : "Copy Clearance ID"}
+                              </button>
+                              <a
+                                href="/faculty/grades"
+                                style={{ ...minBtnStyle, textDecoration: "none", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "#10b981" }}
+                              >
+                                <IconSparkles size={16} /> Send Grades
+                              </a>
+                              <button
+                                type="button"
+                                onClick={handleFacultySignOut}
+                                style={{ ...minBtnStyle, background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-muted)" }}
+                              >
+                                <IconRotate /> Reset
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
 
               </div>
             </div>
