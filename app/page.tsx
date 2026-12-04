@@ -1363,6 +1363,7 @@ export default function Home() {
     link.click();
   };
 
+  const [teacherAssessmentOpen, setTeacherAssessmentOpen] = useState(false);
   const [assessmentForm, setAssessmentForm] = useState({
     studentName: "",
     teacherName: "",
@@ -1828,16 +1829,21 @@ export default function Home() {
                   </a>
 
                   {/* Teacher Assessment */}
-                  <a
-                    href="/#testimonials"
-                    onClick={() => setNavMenuOpen(false)}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNavMenuOpen(false);
+                      setTeacherAssessmentOpen(true);
+                    }}
                     style={{
                       display: "flex",
                       alignItems: "center",
                       gap: "10px",
                       padding: "9px 12px",
                       borderRadius: "14px",
-                      textDecoration: "none",
+                      border: "none",
+                      cursor: "pointer",
+                      width: "100%",
                       color: "var(--text-title)",
                       fontWeight: "600",
                       fontSize: "0.86rem",
@@ -1851,7 +1857,7 @@ export default function Home() {
                       <div style={{ fontWeight: "700" }}>Teacher Assessment</div>
                       <div style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>Student Evaluation Form</div>
                     </div>
-                  </a>
+                  </button>
 
                   {/* Feedback */}
                   <a
@@ -1965,13 +1971,22 @@ export default function Home() {
           {[
             { label: "Academic Modules", href: "#modules" },
             { label: "Campus Safety", href: "#safety" },
-            { label: "Clubs & Guilds", href: "/campus-guild" },
-            { label: "Teacher Assessment", href: "#testimonials" }
+            { label: "Clubs & Guilds", href: "/campus-guild" }
           ].map(item => (
             <a key={item.label} href={item.href} onClick={() => setMobileOpen(false)} style={{ width: "100%", maxWidth: "320px", textAlign: "center", padding: "12px", borderRadius: "14px", textDecoration: "none", color: "var(--text-title)", fontWeight: "700", fontSize: "0.92rem", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)" }}>
               {item.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              setTeacherAssessmentOpen(true);
+            }}
+            style={{ width: "100%", maxWidth: "320px", textAlign: "center", padding: "12px", borderRadius: "14px", border: "none", cursor: "pointer", color: "var(--text-title)", fontWeight: "700", fontSize: "0.92rem", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)" }}
+          >
+            Teacher Assessment
+          </button>
           <a href="/feedback" onClick={() => setMobileOpen(false)} style={{ width: "100%", maxWidth: "320px", textAlign: "center", padding: "12px", borderRadius: "14px", textDecoration: "none", color: isStudent ? "#3b82f6" : "var(--text-muted)", fontWeight: "700", fontSize: "0.92rem", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
             <span>Feedback</span>
             <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: "8px", background: isStudent ? "rgba(59,130,246,0.15)" : "rgba(100,116,139,0.15)", color: isStudent ? "#3b82f6" : "var(--text-muted)" }}>
@@ -3849,22 +3864,36 @@ export default function Home() {
 
 
 
-      {/* ===== TEACHER ASSESSMENT FORM ===== */}
-      <ScrollReveal delay={0.1}>
-        <section id="testimonials" style={{ padding: "30px 1rem 50px", maxWidth: "820px", margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: "28px" }}>
-            <div style={{ display: "inline-block", padding: "4px 14px", borderRadius: "30px", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", fontSize: "0.7rem", fontWeight: "700", color: "#8b5cf6", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "1px" }}>
-              Teacher Assessment
-            </div>
-            <h2 style={{ fontSize: "1.8rem", fontWeight: "800", color: "var(--text-title)", letterSpacing: "-0.5px" }}>
-              Evaluate Your Teacher
-            </h2>
-            <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginTop: "6px" }}>
-              Share constructive feedback on your instructor&apos;s teaching effectiveness, clarity, and support.
-            </p>
-          </div>
+      {/* Teacher Assessment Modal */}
+      {teacherAssessmentOpen && (
+        <div
+          onClick={() => setTeacherAssessmentOpen(false)}
+          style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(15,23,42,0.65)", backdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "14px", overflowY: "auto" }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{ width: "100%", maxWidth: "760px", maxHeight: "90vh", overflowY: "auto", background: "var(--neu-card)", borderRadius: "24px", padding: "26px 22px", boxShadow: "var(--neu-shadow-flat)", border: "1px solid var(--border-card)", position: "relative" }}
+          >
+            <button
+              type="button"
+              onClick={() => setTeacherAssessmentOpen(false)}
+              aria-label="Close Teacher Assessment"
+              style={{ position: "absolute", top: "14px", right: "14px", width: "34px", height: "34px", borderRadius: "50%", border: "none", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", color: "var(--text-title)", fontWeight: "800", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+            >
+              ✕
+            </button>
 
-          <div style={{ background: "var(--neu-card)", borderRadius: "22px", padding: "26px 22px", boxShadow: "var(--neu-shadow-flat)", border: "1px solid var(--border-card)" }}>
+            <div style={{ textAlign: "center", marginBottom: "22px" }}>
+              <div style={{ display: "inline-block", padding: "4px 14px", borderRadius: "30px", background: "var(--neu-surface)", boxShadow: "var(--neu-shadow-small)", fontSize: "0.7rem", fontWeight: "700", color: "#8b5cf6", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "1px" }}>
+                Teacher Assessment
+              </div>
+              <h2 style={{ fontSize: "1.6rem", fontWeight: "800", color: "var(--text-title)", letterSpacing: "-0.5px" }}>
+                Evaluate Your Teacher
+              </h2>
+              <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: "6px" }}>
+                Share constructive feedback on your instructor&apos;s teaching effectiveness, clarity, and support.
+              </p>
+            </div>
             {assessmentSubmitted ? (
               <div style={{ textAlign: "center", padding: "20px 10px" }}>
                 <div style={{ fontSize: "2.2rem", marginBottom: "10px" }}>✅</div>
@@ -4075,7 +4104,7 @@ export default function Home() {
                 <div
                   key={idx}
                   style={{
-                    background: "var(--neu-card)",
+                    background: "var(--neu-surface)",
                     borderRadius: "16px",
                     padding: "14px 16px",
                     boxShadow: "var(--neu-shadow-small)",
@@ -4107,8 +4136,8 @@ export default function Home() {
               ))}
             </div>
           )}
-        </section>
-      </ScrollReveal>
+        </div>
+      )}
 
       {/* ===== MINIMAL FOOTER & LEGAL MODAL ===== */}
       <footer style={{ borderTop: "1px solid rgba(163,177,198,0.35)", padding: "22px 1rem", maxWidth: "1200px", margin: "0 auto" }}>
